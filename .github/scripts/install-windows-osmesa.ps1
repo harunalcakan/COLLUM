@@ -1,23 +1,15 @@
 $ErrorActionPreference = 'Stop'
 $version = '24.3.4'
 $assetName = "mesa3d-$version-release-msvc.7z"
-$release = Invoke-RestMethod -Uri "https://api.github.com/repos/pal1000/mesa-dist-win/releases/tags/$version" -Headers @{'User-Agent'='COLLUM-CI'}
-$assets = @($release.assets | Where-Object { $_.name -eq $assetName })
-if ($assets.Count -ne 1) { throw "Expected exactly one pinned Mesa asset: $assetName" }
-$asset = $assets[0]
 $expectedUrl = "https://github.com/pal1000/mesa-dist-win/releases/download/$version/$assetName"
-if ($asset.browser_download_url -cne $expectedUrl) { throw 'Unexpected download URL' }
+$expectedHash = '7ebc711ad1896ac88ab21e142f1017f8ff035f0f342bdb72fbb5e2eb881ba363'
 $root = Join-Path $env:RUNNER_TEMP "collum-mesa-$version"
 New-Item -ItemType Directory -Path $root -Force | Out-Null
 $archive = Join-Path $root $assetName
 Invoke-WebRequest -Uri $expectedUrl -OutFile $archive
 $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $archive).Hash.ToLowerInvariant()
-if ($asset.digest) {
-    if ($asset.digest.ToLowerInvariant() -ne "sha256:$hash") { throw 'Mesa archive digest mismatch' }
-    Write-Host 'GitHub release asset digest verified.'
-} else {
-    Write-Warning 'Upstream release has no API digest; recording SHA256 for traceability, not claiming independent verification.'
-}
+if ($hash -ne $expectedHash) { throw 'Mesa archive SHA256 mismatch' }
+Write-Host 'Pinned Mesa SHA256 verified.'
 Write-Host "Mesa $version SHA256: $hash"
 $extract = Join-Path $root 'extracted'
 New-Item -ItemType Directory -Path $extract -Force | Out-Null
