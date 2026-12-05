@@ -91,7 +91,7 @@ def font(size):
                 "/System/Library/Fonts/Supplemental/Arial.ttf"]
     try:
         import matplotlib
-        candidates.append(str(Path(matplotlib.get_data_path())/"fonts/ttf/DejaVuSans.ttf"))
+        candidates.insert(0,str(Path(matplotlib.get_data_path())/"fonts/ttf/DejaVuSans.ttf"))
     except ImportError: pass
     for path in candidates:
         try: return ImageFont.truetype(path,size)
@@ -255,6 +255,9 @@ def execute(request):
     out=compose(imgs,int(job["columns"]),white=opts[0]["white"])
     if not any(o["transparent"] for o in opts):out=out.convert("RGB")
     save_image(out,job["output"])
+    if not preview:
+        from figure_record import write_record
+        write_record(job["output"],panels,width,int(job["columns"]),out.size)
 
 def worker_main(request):
     try:execute(request)

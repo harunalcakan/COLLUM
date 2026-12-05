@@ -10,5 +10,5 @@ class CatalogProvenance(unittest.TestCase):
    with zipfile.ZipFile(path) as z:
     d=json.loads(z.read('catalog.json')); m=json.loads(z.read('BN_00001/metadata.json'))
     expected=hashlib.sha256(np.asarray([*L,20],dtype='<f8').tobytes()+np.asarray(np.c_[x*L,np.full(len(x),10.)],dtype='<f8').tobytes()).hexdigest()
-    for key,value in [('parent_geometry_sha256',expected),('symmetry_tolerance_A',.06),('parent_site_index_base',1),('software','COLLUM 1.0-rc6')]:
+    for key,value in [('parent_geometry_sha256',expected),('symmetry_tolerance_A',.06),('parent_site_index_base',1),('software','COLLUM 1.0-rc9'),('geometry_engine_version','1.0-rc6')]:
      self.assertEqual(d[key],value);self.assertEqual(d['models'][0][key],value);self.assertEqual(m[key],value)

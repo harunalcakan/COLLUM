@@ -20,8 +20,9 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y xvfb xauth libgl1 libegl1 fonts-dejavu-core fonts-noto-core
       - run: python -m pip install -r requirements.txt "pyinstaller>=6.11,<7"
       - run: python packaging/notice_inventory.py
+      - run: python packaging/build_identity.py
       - name: Build application (Pillow/Tk hooks included)
-        run: python -m PyInstaller --noconfirm --clean --onedir --windowed --name COLLUM --paths . --add-data examples:examples --collect-all rdkit --collect-data ase --collect-submodules ase.io --collect-submodules vtkmodules --hidden-import validation.native_smoke --hidden-import PIL._tkinter_finder --hidden-import PIL._imagingtk packaging/launch_frozen.py
+        run: python -m PyInstaller --noconfirm --clean --onedir --windowed --name COLLUM --paths . --add-data examples:examples --add-data build/collum_build_identity.json:. --collect-all rdkit --collect-data ase --collect-submodules ase.io --collect-submodules vtkmodules --hidden-import validation.native_smoke --hidden-import PIL._tkinter_finder --hidden-import PIL._imagingtk packaging/launch_frozen.py
       - if: runner.os == 'Linux'
         run: xvfb-run -a -s '-screen 0 1600x1000x24' python packaging/check.py
       - name: Prepare Windows CI software OpenGL
@@ -31,6 +32,7 @@ jobs:
       - if: runner.os == 'Windows'
         timeout-minutes: 7
         run: python packaging/check.py
+      - run: python packaging/stage_distribution.py
       - name: Archive Linux application with permissions
         if: runner.os == 'Linux'
         run: python -c "import shutil; shutil.make_archive('COLLUM-linux-x86_64','gztar','dist')"
@@ -38,7 +40,7 @@ jobs:
         if: runner.os == 'Windows'
         run: python -c "import shutil; shutil.make_archive('COLLUM-windows-x64','zip','dist')"
       - name: Hash distribution archive
-        run: python -c "import pathlib,hashlib; p=next(pathlib.Path('.').glob('COLLUM-*')); h=hashlib.sha256(); f=p.open('rb'); [h.update(b) for b in iter(lambda:f.read(1048576),b'')]; f.close(); pathlib.Path('SHA256SUMS.txt').write_text(h.hexdigest()+'  '+p.name+'\n')"
+        run: python -c "import pathlib,hashlib; p=next(pathlib.Path('.').glob('COLLUM-*')); h=hashlib.sha256(); f=p.open('rb'); [h.update(b) for b in iter(lambda:f.read(1048576),b'')]; f.close(); pathlib.Path('SHA256SUMS.txt').write_bytes((h.hexdigest()+'  '+p.name+'\n').encode('ascii'))"
 
       - uses: actions/upload-artifact@v4
         with:

@@ -5,6 +5,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, colorchooser
 from PIL import Image, ImageTk
+from figure_record import read_record, sidecar, digest
 from figure_render import DEFAULTS, VIEWS, LIGHTS, WIDTHS, MAX_PANELS, settings, snapshot_scene
 
 def worker_command(request):
@@ -120,6 +121,17 @@ def open_figure_studio(app, *, source_snapshot=None, parent=None):
             if p["options"]["transparent"]:raise ValueError("Disable transparency before adding a panel.")
             panels.append(p);refresh_list()
         except Exception as e:err(e)
+    def apply_record(rec):
+        panels[:]=rec["panels"];width.set(str(rec["width"]));columns.set(str(rec["columns"]));refresh_list()
+        status.set(t("Kayıt yüklendi. Panelleri önizleyin veya kaydedin.","Record loaded. Preview or export panels."))
+    def load_record():
+        try:
+            p=filedialog.askopenfilename(parent=win,filetypes=[("Figure record","*.figure.json")])
+            if not p:return
+            rec=read_record(p)
+            if panels and not messagebox.askyesno("Figure Studio",t("Mevcut panel listesi değiştirilsin mi?","Replace current panel list?"),parent=win):return
+            apply_record(rec)
+        except Exception as e:err(e)
     def remove():
         if listing.curselection():panels.pop(listing.curselection()[0]);refresh_list()
     def move(delta):
@@ -129,6 +141,7 @@ def open_figure_studio(app, *, source_snapshot=None, parent=None):
     row=ttk.Frame(right);row.pack(fill="x",pady=4)
     for label,cmd in [(t("Panel ekle","Add panel"),add_panel),(t("Sil","Remove"),remove),("↑",lambda:move(-1)),("↓",lambda:move(1)),(t("Temizle","Clear"),lambda:(panels.clear(),refresh_list()))]:
         ttk.Button(row,text=label,command=cmd).pack(side="left",padx=2)
+    ttk.Button(right,text=t("Görsel kaydını aç…","Load figure record…"),command=load_record).pack(anchor="w",pady=2)
     ttk.Label(right,text=t("Başka modeli eklemek için pencereyi kapatıp modeli seçin; paneller korunur.","Close, choose another model and reopen to add it; panels persist during this session."),wraplength=440).pack(anchor="w")
     refresh_list()
     job={};status=tk.StringVar(win,value=t("Hazır","Ready"))
@@ -154,10 +167,13 @@ def open_figure_studio(app, *, source_snapshot=None, parent=None):
                 e=job["request"].with_suffix(".error.txt");raise RuntimeError(e.read_text(encoding="utf-8")[-1800:] if e.exists() else f"Renderer failed (exit {proc.returncode}).")
             target=job["target"]
             if target:
-                fd,tmp=tempfile.mkstemp(prefix=".collum-",suffix=target.suffix,dir=target.parent);os.close(fd)
-                try:shutil.copyfile(output,tmp);os.replace(tmp,target)
-                finally:Path(tmp).unlink(missing_ok=True)
-                app.io_dir=str(target.parent);win.figure_result="PASS";status.set(f"Saved: {target.name}")
+                rec=read_record(sidecar(output))
+                if rec["image_sha256"]!=digest(output):raise ValueError("Figure image digest mismatch.")
+                with tempfile.TemporaryDirectory(prefix=".collum-",dir=target.parent) as folder:
+                    stage=Path(folder) / target.name
+                    shutil.copyfile(output,stage);shutil.copyfile(sidecar(output),sidecar(stage))
+                    os.replace(stage,target);os.replace(sidecar(stage),sidecar(target))
+                app.io_dir=str(target.parent);win.figure_result="PASS";status.set(f"Saved: {target.name} + .figure.json")
             else:
                 with Image.open(output) as im:
                     im.thumbnail((530,360),Image.Resampling.LANCZOS);photo=ImageTk.PhotoImage(im.copy(),master=win)
@@ -179,6 +195,7 @@ def open_figure_studio(app, *, source_snapshot=None, parent=None):
                 if not p:return
                 target=Path(p)
                 if target.suffix.lower() not in (".png",".tif",".tiff"):raise ValueError("PNG or TIFF required.")
+                if sidecar(target).exists() and not messagebox.askyesno("Figure Studio",t("Görsel kaydı zaten var. Üzerine yazılsın mı?","Figure record exists. Replace it?"),parent=win):return
                 if target.suffix.lower()!=".png" and any(p["options"]["transparent"] for p in selected):raise ValueError("Transparency requires PNG.")
             d=tempfile.TemporaryDirectory(prefix="collum-figure-")
             request=Path(d.name)/"job.json";output=Path(d.name)/("figure"+(target.suffix if target else ".png"))
@@ -203,5 +220,5 @@ def open_figure_studio(app, *, source_snapshot=None, parent=None):
         if event.widget is win and previous_grab is not None and previous_grab.winfo_exists():previous_grab.grab_set()
     win.bind("<Destroy>",restore_grab,add="+")
     win.protocol("WM_DELETE_WINDOW",close);win.grab_set()
-    win.figure_controls={"options":options,"add_panel":add_panel,"launch":launch,"close":close}
+    win.figure_controls={"options":options,"add_panel":add_panel,"launch":launch,"close":close,"apply_record":apply_record}
     return win

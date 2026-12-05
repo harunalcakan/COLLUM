@@ -38,5 +38,14 @@ def run(app,root,out):
         for panel in (im.crop((0,0,1800,1350)),im.crop((im.width-1800,0,im.width,1350))):
             assert ImageChops.difference(panel,Image.new("RGB",panel.size,"white")).getbbox()
             assert max(hi-lo for lo,hi in panel.getextrema())>50
+    from figure_record import read_record, sidecar, digest
+    rec=read_record(sidecar(target))
+    assert rec["image_sha256"]==digest(target) and rec["application_version"]=="1.0-rc9"
+    assert rec["panels"][0]["snapshot"]["data"]["positions"]==selected["snapshot"]["data"]["positions"]
+    assert rec["panels"][1]["options"]["projection"]=="Perspective" and rec["width"]==1800
+    # Test that the saved record can be restored into the actual figure panel list.
+    w=app.png();root.update();w.figure_controls["apply_record"](rec)
+    assert app._figure_panels==rec["panels"]
+    w.figure_controls["close"]();root.update();app._figure_panels[:]=panels_before
     assert app.snapshot()==before and tuple(app.scene.ren.GetActiveCamera().GetPosition())==cam_before
-    return {"status":"PASS","seconds":round(time.monotonic()-start,2),"scope":"actual asynchronous preview and multipanel TIFF export; no timing threshold"}
+    return {"status":"PASS","seconds":round(time.monotonic()-start,2),"figure_record":"PASS","scope":"actual asynchronous preview and multipanel TIFF export with verified render record; no timing threshold"}

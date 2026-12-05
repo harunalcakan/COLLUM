@@ -5,6 +5,7 @@ from pathlib import Path
 import tempfile, zipfile, os
 import numpy as np
 import graphsene_workflow as gw
+from version_info import provenance, GRAPHSENE_ENGINE
 
 def open_graphsene(a):
     t=a.t; w=tk.Toplevel(a.root);w.title('COLLUM | Graphsene');w.transient(a.root);w.geometry('1100x730');w.minsize(850,570)
@@ -97,7 +98,7 @@ def open_graphsene(a):
                     gw.export_model(folder,gw.make_model(state['parent'],cfg),extra)
                     for f in sorted(folder.iterdir()):z.write(f,name+'/'+f.name);f.unlink()
                     folder.rmdir();manifest.append({'model':name,'vacancy_ids_1based':[i+1 for e,i in cfg if e=='V'],'nitrogen_ids_1based':[i+1 for e,i in cfg if e=='N'],'multiplicity':mult,'literature':extra.get('literature')})
-                z.writestr('catalog.json',json.dumps({'software':'COLLUM 1.0-rc7','mode':state['mode'],'summary':state['meta'],'models':manifest},indent=2))
+                z.writestr('catalog.json',json.dumps({**provenance(GRAPHSENE_ENGINE),'mode':state['mode'],'summary':state['meta'],'models':manifest},indent=2))
             os.replace(stage,path)
         msg.set('Saved catalog: '+path)
     def figure():

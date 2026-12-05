@@ -1,4 +1,4 @@
-"""COLLUM 1.0-rc8 candidate: geometry-first desktop workbench."""
+"""COLLUM candidate: geometry-first desktop workbench."""
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, font, simpledialog
 from pathlib import Path
@@ -8,6 +8,7 @@ import numpy as np
 import vtk
 from vtk.util.numpy_support import vtk_to_numpy
 from PIL import Image, ImageTk
+from version_info import APP_VERSION, provenance, GENERAL_ENGINE
 import grs_builder as g
 import material_library as ml
 import release_tools as rt
@@ -32,7 +33,7 @@ class Studio:
         self.root=root; self.lang='tr'; self.dark=True; self.page=0;self.material='Graphsene';self.ref=ml.reference(self.material);self.material_choice=tk.StringVar(value=self.material);self.editor=None;self.mol=None;self.pose=None;self.extras=[];self.models=[];self.idx=0;self.selected=[];self.pending=None;self.scene=None;self.photo=None;self.drag=None
         self.nx=tk.StringVar(value='2');self.ny=tk.StringVar(value='3');self.z=tk.StringVar(value='20');self.family=tk.StringVar(value='pristine');self.element=tk.StringVar(value='B');self.coords=[tk.StringVar(value='0') for _ in range(6)];self.output={k:tk.BooleanVar(value=k in ('xyz','cif','vasp')) for k in ('xyz','cif','vasp','qe','gaussian','pdb')};self.charge=tk.StringVar(value='0');self.mult=tk.StringVar(value='1');self.status=tk.StringVar();self.details=tk.StringVar();self.measure=tk.StringVar();self.mode='b';self.label_mode="none";self.full_cell=tk.BooleanVar(value=False);self.ghosts=tk.BooleanVar(value=True);self.cap=tk.BooleanVar(value=True);self.io_dir=default_directory();self.fetch_queue=queue.Queue();self.fetch_busy=False
         self.project_path=None;self.disk_signature=None;self.saved_signature=None;self.panel_hidden=False;self.panel_width=350;self.pointer_mode='rotate';self.section_states={};self._tip=None;self._tip_job=None;self._initializing=True
-        root.title('COLLUM | 1.0-rc8 candidate');root.geometry('1240x800');root.minsize(1000,620)
+        root.title(f'COLLUM | {APP_VERSION} candidate');root.geometry('1240x800');root.minsize(1000,620)
         self.win=vtk.vtkRenderWindow();self.win.SetOffScreenRendering(1);self.win.SetMultiSamples(4)
         self.undo_stack=[];self.redo_stack=[];self.drag_group=None;self.drag_delta=None;self.move_mode="view";self.selection_mode="rect";self.selection_path=[];self.grid_mode="off";self.grid_actors=[];self.frame_image=None;self.preview_window=None;self.build_ui();self.generate();self._initializing=False;self.mark_saved();self.bind_shortcuts();root.protocol('WM_DELETE_WINDOW',lambda:self.guard(self.close));
         self.measure.trace_add('write',self.update_measure_layout)
@@ -82,7 +83,7 @@ class Studio:
         if self.pending:self.root.after_cancel(self.pending);self.pending=None
         for w in self.root.winfo_children():w.destroy()
         self.palette();r=self.root
-        header=ttk.Frame(r,padding=(12,4));header.pack(fill='x');ttk.Label(header,text='COLLUM',style='Brand.TLabel').pack(side='left');ttk.Label(header,text='v1.0-rc8 candidate',style='Status.TLabel').pack(side='left',padx=8)
+        header=ttk.Frame(r,padding=(12,4));header.pack(fill='x');ttk.Label(header,text='COLLUM',style='Brand.TLabel').pack(side='left');ttk.Label(header,text=f'v{APP_VERSION} candidate',style='Status.TLabel').pack(side='left',padx=8)
         self.btn(header,'Aç','Open',self.open_project).pack(side='right',padx=2);self.btn(header,'Kaydet','Save',self.save_project).pack(side='right',padx=2);b=self.btn(header,'Farklı kaydet','Save as',lambda:self.save_project(save_as=True));b.pack(side='right',padx=2);self.btn(header,'EN','TR',self.switch_lang).pack(side='right');self.btn(header,'Açık' if self.dark else 'Koyu','Light' if self.dark else 'Dark',self.switch_theme).pack(side='right',padx=2)
         self.project_hint=ttk.Label(header,text='',width=16,style='Status.TLabel');self.project_hint.pack(side='left',padx=5)
         nav=ttk.Frame(r,padding=(12,0));nav.pack(fill='x')
@@ -391,7 +392,7 @@ class Studio:
         if self.defect_qc is not None and not self.defect_qc['screen_pass'] and not messagebox.askyesno(self.t('Kusur geometrisi uyarısı','Defect geometry warning'),self.t('Kusur bağlantı kontrolü geçmedi veya değerlendirilemedi. Uyarılı geometriyi yine de kaydet?','Defect screen failed or is unavailable. Export flagged geometry anyway?'),parent=self.root):return
         formats=[k for k,v in self.output.items() if v.get()];gauss='gaussian' in formats
         if not formats:raise ValueError(self.t('En az bir format seçin.','Select at least one format.'))
-        sy,r,c=self.active();meta={'material':self.material,'reference_doi':ml.MATERIALS[self.material]['doi'],'reference':self.editor.source,'edits':self.editor.log,'original_indices':self.editor.ids,'catalog_index':self.idx,'catalog_configuration':self.models[self.idx][0],'surface_atom_count':len(self.editor.sy),'reference_ring_counts':self.rings,'molecule_source':self.mol[2] if self.pose else None,'placement':{'centroid_A':self.pose[2][:3],'rotation_xyz_deg':self.pose[2][3:],'quality':self.pose[1]} if self.pose else None}
+        sy,r,c=self.active();meta={**provenance(GENERAL_ENGINE),'material':self.material,'reference_doi':ml.MATERIALS[self.material]['doi'],'reference':self.editor.source,'edits':self.editor.log,'original_indices':self.editor.ids,'catalog_index':self.idx,'catalog_configuration':self.models[self.idx][0],'surface_atom_count':len(self.editor.sy),'reference_ring_counts':self.rings,'molecule_source':self.mol[2] if self.pose else None,'placement':{'centroid_A':self.pose[2][:3],'rotation_xyz_deg':self.pose[2][3:],'quality':self.pose[1]} if self.pose else None}
         if any(e.get('operation')=='defect_porosity' for e in self.editor.log):
             meta['defect_history']=[e for e in self.editor.log if e.get('operation')=='defect_porosity']
             meta['removed_fraction_from_reference']=1-len(self.editor.sy)/len(self.base[0])
@@ -528,7 +529,7 @@ class Studio:
     def mark_saved(self):self.saved_signature=self.signature();self.update_document_status()
     def update_document_status(self,*_):
         if not self.editor or self._initializing or not self.scene:return
-        self.update_material_label();name=self.project_path.name if self.project_path else self.t('Adsız','Untitled');dirty=self.dirty();self.root.title('COLLUM | 1.0-rc8 candidate — '+name+(' *' if dirty else ''))
+        self.update_material_label();name=self.project_path.name if self.project_path else self.t('Adsız','Untitled');dirty=self.dirty();self.root.title(f'COLLUM | {APP_VERSION} candidate — '+name+(' *' if dirty else ''))
         if hasattr(self,'project_hint') and self.project_hint.winfo_exists():self.project_hint.configure(text=('* ' if dirty else '')+name[:21])
     def save_project(self,save_as=False):
         if self.pose_pending():raise ValueError(self.t('Önce yerleşimi uygulayın.','Apply placement before saving the project.'))

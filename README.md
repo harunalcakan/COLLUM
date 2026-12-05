@@ -1,6 +1,6 @@
 > **PRIVATE STAGING — not an approved public release.** Start with [PRIVATE_STAGING_README.md](PRIVATE_STAGING_README.md).
 
-# COLLUM 1.0-rc7 — private submission candidate
+# COLLUM 1.0-rc9 — private submission candidate
 
 **Carbon-Oriented Lattice Library for User-Driven Modeling**
 
@@ -33,4 +33,8 @@ The new dialog also exports a complete catalog ZIP (all models plus `catalog.jso
 
 ## rc8 Figure Studio candidate
 
-The rc7 model-generation engine and archived scientific evidence are unchanged. This candidate adds an isolated, cancellable publication renderer for the active workspace and dedicated Graphsene models. Independent atom/bond scales, element colors, camera presets, projection, lighting, legends, calibrated orthographic scale bars, reusable JSON appearance presets, and up to four panels are available through Figure Studio. PNG/TIFF export uses 600 dpi metadata. The new graphical and packaged tests must pass before release; see [FIGURE_RC8_TR.md](FIGURE_RC8_TR.md).
+The rc7 model-generation engine and archived scientific evidence are unchanged. This candidate adds an isolated, cancellable publication renderer for the active workspace and dedicated Graphsene models. Independent atom/bond scales, element colors, camera presets, projection, lighting, legends, calibrated orthographic scale bars, reusable JSON appearance presets, and up to four panels are available through Figure Studio. PNG/TIFF export uses 600 dpi metadata. Historical rc8 CI source/packaging tests passed; rc9 must be tested separately. see [FIGURE_RC8_TR.md](FIGURE_RC8_TR.md).
+
+## rc9 release finalization (private)
+
+One application version, explicit historical geometry engine versions, optional source commit identity, portable figure records, and private distribution documentation. No changes to geometry generation or symmetry algorithms. The figure record restores input scene/camera settings and panel layout; exact pixel equality across platforms is not guaranteed. Run `python -m unittest test_figure_rc8 test_rc9_release -v` before the native regression and packaging workflows.

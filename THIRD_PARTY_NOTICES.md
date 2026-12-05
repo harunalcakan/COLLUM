@@ -1,6 +1,6 @@
 # Dependency and source provenance review (pre-release)
 
-This is an initial review, not legal clearance. The package distributes Python source, examples and measured outputs, not third-party binary wheels or font files. The dependencies are installed separately by the user's explicit setup command. The proposed project license applies only to code the rights holders can license; third-party works retain their terms.
+This is an initial review, not legal clearance. Source packages install dependencies separately. Private frozen binary packages contain bundled third-party runtime components, libraries and resources. The proposed project license has not been approved; no public redistribution is authorized by this package. Third-party works retain their own terms.
 
 | Dependency | Expected upstream licensing / current local evidence | Upstream source |
 |---|---|---|
@@ -15,14 +15,14 @@ This is an initial review, not legal clearance. The package distributes Python s
 | spglib | BSD-3-Clause; validation only, not installed here | https://github.com/spglib/spglib |
 | Gemmi | MPL-2.0 (installed metadata); validation only | https://github.com/project-gemmi/gemmi |
 
-The exact package versions in the final local evidence are in `publication/evidence/dependencies.json`. Prior WSL versions differ. Before redistributing a bundled executable, inspect licenses/notices for all direct/transitive components actually shipped, including native libraries, Python runtime and packaging tools. Do not infer binary redistributability from this table alone.
+For each frozen build, see `build_dependency_notices/build_dependency_inventory.json` and the collected distribution metadata notices. These describe the installed environment, not an exact binary SBOM. Historical local evidence may use different versions. Before redistributing a bundled executable, inspect licenses/notices for all direct/transitive components actually shipped, including native libraries, Python runtime and packaging tools. Do not infer binary redistributability from this table alone.
 
 ## Materials and examples
 - Graphene: ideal 1.42 Å geometry; general literature review DOI 10.1080/14686996.2018.1494493.
 - Graphsene: reconstructed and symmetrized from Fig. 1b and lattice constants (DOI 10.1038/s41598-024-59756-3). Not author-provided atomic coordinates.
 - Biphenylene: reconstructed from cell and bond parameters (DOI 10.3390/molecules28104178); original experimental work DOI 10.1126/science.abg4509.
 - Popgraphene: expanded from rounded published corrected coordinates DOI 10.1039/C8TA90070A; original DOI 10.1039/C8TA00438B.
-- 5-fluorouracil: supplied local geometry file, rigidly transformed; source is retained in `examples/5_fluorouracil.xyz`. Confirm its creation/provenance before external redistribution. No paper image is reproduced in the new article figures; plots are generated from Carbon Studio's coordinates.
+- 5-fluorouracil: supplied local geometry file, rigidly transformed; source is retained in `examples/5_fluorouracil.xyz`. Confirm its creation/provenance before external redistribution. No paper image is reproduced in the new article figures; plots are generated from COLLUM's coordinates.
 
 Confirm publication/data licenses and any required attribution or permission before external release. Keep separate project and data provenance; do not claim the original authors endorsed this project.
 

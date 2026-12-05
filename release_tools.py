@@ -6,6 +6,7 @@ import grs_builder as g
 from molecule_io import quality, place, export_bundle
 from structure_tools import validate, ELEMENTS
 from symmetry_validation import burnside
+from version_info import provenance as release_provenance, GENERAL_ENGINE
 
 
 def molecule_record(m,pose):
@@ -67,7 +68,7 @@ def catalog_zip(path,base,models,material,family,formats=('xyz','cif','vasp','qe
     if symmetry_tolerance_A is not None and (not np.isfinite(symmetry_tolerance_A) or symmetry_tolerance_A<=0):raise ValueError('Positive finite symmetry tolerance required.')
     import hashlib
     parent_sha256=hashlib.sha256(np.asarray([*L,z],dtype='<f8').tobytes()+np.asarray(p,dtype='<f8').tobytes()).hexdigest()
-    provenance=dict(parent_geometry_sha256=parent_sha256,symmetry_tolerance_A=symmetry_tolerance_A,software='COLLUM 1.0-rc6',parent_site_index_base=1)
+    provenance=dict(parent_geometry_sha256=parent_sha256,symmetry_tolerance_A=symmetry_tolerance_A,parent_site_index_base=1,**release_provenance(GENERAL_ENGINE))
     with tempfile.TemporaryDirectory(dir=path.parent,prefix='.carbon-catalog-') as tmp:
         tmp=Path(tmp);stage=tmp/'stage.zip'
         with zipfile.ZipFile(stage,'w',compression=zipfile.ZIP_DEFLATED) as archive:
