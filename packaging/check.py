@@ -12,4 +12,5 @@ subprocess.run([str(exe),'--smoke',str(out)],check=True,timeout=300)
 data=json.loads(report.read_text())
 assert data['status']=='PASS' and data['catalog_members']==301 and data['surface_sites']==120
 assert data['graphsene_rc7_workflow']=='PASS'
+assert data['figure_rc8_workflow']['status']=='PASS'
 print(json.dumps(data,indent=2))

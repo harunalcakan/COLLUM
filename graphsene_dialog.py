@@ -100,8 +100,15 @@ def open_graphsene(a):
                 z.writestr('catalog.json',json.dumps({'software':'COLLUM 1.0-rc7','mode':state['mode'],'summary':state['meta'],'models':manifest},indent=2))
             os.replace(stage,path)
         msg.set('Saved catalog: '+path)
+    def figure():
+        from figure_render import graphsene_snapshot
+        from figure_studio import open_figure_studio
+        model,extra,_=current()
+        snap=graphsene_snapshot(state['parent'],model,'Graphsene '+extra['mode']+' '+tree.selection()[0])
+        return open_figure_studio(a,source_snapshot=snap,parent=w)
     ttk.Button(bar,text=t('Oluştur','Generate'),command=lambda:safe(rebuild),style='Accent.TButton').pack(side='right')
     foot=ttk.Frame(outer);foot.pack(fill='x',pady=(6,0));ttk.Button(foot,text=t('Seçili modeli dışa aktar','Export selected model'),command=lambda:safe(save)).pack(side='right');ttk.Button(foot,text=t('Kataloğu dışa aktar','Export catalog'),command=lambda:safe(save_catalog)).pack(side='right',padx=4);ttk.Button(foot,text=t('Kapat','Close'),command=w.destroy).pack(side='right',padx=4)
+    ttk.Button(foot,text='Figure Studio',command=lambda:safe(figure)).pack(side='right',padx=4)
     ttk.Button(foot,text=t('İleri geometrik silme (aktif proje)','Advanced geometric removal (active project)'),command=lambda:(w.destroy(),a.guard(lambda:__import__('defect_dialog').open_defects(a)))).pack(side='left')
     area.pack(fill='both',expand=True)
     def invalidate(*_):state.clear();tree.delete(*tree.get_children());canvas.delete('all');msg.set('Generate required after changing parent or mode.')
@@ -109,5 +116,5 @@ def open_graphsene(a):
     for var in (m1,m2):var.trace_add('write',preview)
     tree.bind('<<TreeviewSelect>>',preview);canvas.bind('<Configure>',preview);w.update_idletasks();safe(rebuild)
     # test entry points, callbacks identical to user controls
-    w.workflow_controls={'representation':rep,'nx':nx,'ny':ny,'mode':mode,'manual':manual,'tree':tree,'generate':rebuild,'current':current,'message':msg,'save':save,'save_catalog':save_catalog}
+    w.workflow_controls={'representation':rep,'nx':nx,'ny':ny,'mode':mode,'manual':manual,'tree':tree,'generate':rebuild,'current':current,'message':msg,'save':save,'save_catalog':save_catalog,'figure':figure}
     return w

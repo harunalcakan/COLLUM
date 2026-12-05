@@ -4,6 +4,9 @@ from pathlib import Path
 import traceback
 
 def main():
+    if len(sys.argv)==3 and sys.argv[1]=="--figure-worker":
+        from figure_render import worker_main
+        return worker_main(sys.argv[2])
     if len(sys.argv)>1 and sys.argv[1]=='--smoke':
         if len(sys.argv)!=3:
             raise SystemExit('Usage: COLLUM --smoke OUTPUT_DIRECTORY')

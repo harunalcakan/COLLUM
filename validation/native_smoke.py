@@ -28,8 +28,11 @@ def main():
         gc['mode'].set('S1b literature');gc['generate']();root.update();assert len(gc['tree'].get_children())==14
         gc['tree'].selection_set('13');assert gc['current']()[1]['literature']['N4_catalog_match']
         gc['representation'].set('primitive');gc['nx'].set('1');gc['ny'].set('1');gc['mode'].set('pristine');gc['generate']();root.update();assert len(gc['current']()[0][0])==10
+        fw=gc['figure']();root.update();assert fw.figure_controls['options']()['projection']=='Orthographic';fw.figure_controls['close']()
         w.destroy()
-        report={'status':'PASS','platform':platform.platform(),'python':sys.version,'tk':root.tk.call('info','patchlevel'),'window_system':root.tk.call('tk','windowingsystem'),'graphsene_rc7_workflow':'PASS','catalog_members':301,'surface_sites':120,'scope':'automated graphical smoke, not independent human usability'}
+        from validation.figure_rc8_smoke import run as figure_smoke
+        figure_report=figure_smoke(a,root,out)
+        report={'status':'PASS','platform':platform.platform(),'python':sys.version,'tk':root.tk.call('info','patchlevel'),'window_system':root.tk.call('tk','windowingsystem'),'graphsene_rc7_workflow':'PASS','figure_rc8_workflow':figure_report,'catalog_members':301,'surface_sites':120,'scope':'automated graphical smoke, not independent human usability'}
         (out/'native_smoke.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
     finally:a.close(force=True)
 if __name__=='__main__':main()

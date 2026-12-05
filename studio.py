@@ -1,4 +1,4 @@
-"""COLLUM 1.0-rc7: geometry-first desktop workbench."""
+"""COLLUM 1.0-rc8 candidate: geometry-first desktop workbench."""
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, font, simpledialog
 from pathlib import Path
@@ -32,7 +32,7 @@ class Studio:
         self.root=root; self.lang='tr'; self.dark=True; self.page=0;self.material='Graphsene';self.ref=ml.reference(self.material);self.material_choice=tk.StringVar(value=self.material);self.editor=None;self.mol=None;self.pose=None;self.extras=[];self.models=[];self.idx=0;self.selected=[];self.pending=None;self.scene=None;self.photo=None;self.drag=None
         self.nx=tk.StringVar(value='2');self.ny=tk.StringVar(value='3');self.z=tk.StringVar(value='20');self.family=tk.StringVar(value='pristine');self.element=tk.StringVar(value='B');self.coords=[tk.StringVar(value='0') for _ in range(6)];self.output={k:tk.BooleanVar(value=k in ('xyz','cif','vasp')) for k in ('xyz','cif','vasp','qe','gaussian','pdb')};self.charge=tk.StringVar(value='0');self.mult=tk.StringVar(value='1');self.status=tk.StringVar();self.details=tk.StringVar();self.measure=tk.StringVar();self.mode='b';self.label_mode="none";self.full_cell=tk.BooleanVar(value=False);self.ghosts=tk.BooleanVar(value=True);self.cap=tk.BooleanVar(value=True);self.io_dir=default_directory();self.fetch_queue=queue.Queue();self.fetch_busy=False
         self.project_path=None;self.disk_signature=None;self.saved_signature=None;self.panel_hidden=False;self.panel_width=350;self.pointer_mode='rotate';self.section_states={};self._tip=None;self._tip_job=None;self._initializing=True
-        root.title('COLLUM | 1.0-rc7');root.geometry('1240x800');root.minsize(1000,620)
+        root.title('COLLUM | 1.0-rc8 candidate');root.geometry('1240x800');root.minsize(1000,620)
         self.win=vtk.vtkRenderWindow();self.win.SetOffScreenRendering(1);self.win.SetMultiSamples(4)
         self.undo_stack=[];self.redo_stack=[];self.drag_group=None;self.drag_delta=None;self.move_mode="view";self.selection_mode="rect";self.selection_path=[];self.grid_mode="off";self.grid_actors=[];self.frame_image=None;self.preview_window=None;self.build_ui();self.generate();self._initializing=False;self.mark_saved();self.bind_shortcuts();root.protocol('WM_DELETE_WINDOW',lambda:self.guard(self.close));
         self.measure.trace_add('write',self.update_measure_layout)
@@ -82,7 +82,7 @@ class Studio:
         if self.pending:self.root.after_cancel(self.pending);self.pending=None
         for w in self.root.winfo_children():w.destroy()
         self.palette();r=self.root
-        header=ttk.Frame(r,padding=(12,4));header.pack(fill='x');ttk.Label(header,text='COLLUM',style='Brand.TLabel').pack(side='left');ttk.Label(header,text='v1.0-rc7',style='Status.TLabel').pack(side='left',padx=8)
+        header=ttk.Frame(r,padding=(12,4));header.pack(fill='x');ttk.Label(header,text='COLLUM',style='Brand.TLabel').pack(side='left');ttk.Label(header,text='v1.0-rc8 candidate',style='Status.TLabel').pack(side='left',padx=8)
         self.btn(header,'Aç','Open',self.open_project).pack(side='right',padx=2);self.btn(header,'Kaydet','Save',self.save_project).pack(side='right',padx=2);b=self.btn(header,'Farklı kaydet','Save as',lambda:self.save_project(save_as=True));b.pack(side='right',padx=2);self.btn(header,'EN','TR',self.switch_lang).pack(side='right');self.btn(header,'Açık' if self.dark else 'Koyu','Light' if self.dark else 'Dark',self.switch_theme).pack(side='right',padx=2)
         self.project_hint=ttk.Label(header,text='',width=16,style='Status.TLabel');self.project_hint.pack(side='left',padx=5)
         nav=ttk.Frame(r,padding=(12,0));nav.pack(fill='x')
@@ -528,7 +528,7 @@ class Studio:
     def mark_saved(self):self.saved_signature=self.signature();self.update_document_status()
     def update_document_status(self,*_):
         if not self.editor or self._initializing or not self.scene:return
-        self.update_material_label();name=self.project_path.name if self.project_path else self.t('Adsız','Untitled');dirty=self.dirty();self.root.title('COLLUM | 1.0-rc7 — '+name+(' *' if dirty else ''))
+        self.update_material_label();name=self.project_path.name if self.project_path else self.t('Adsız','Untitled');dirty=self.dirty();self.root.title('COLLUM | 1.0-rc8 candidate — '+name+(' *' if dirty else ''))
         if hasattr(self,'project_hint') and self.project_hint.winfo_exists():self.project_hint.configure(text=('* ' if dirty else '')+name[:21])
     def save_project(self,save_as=False):
         if self.pose_pending():raise ValueError(self.t('Önce yerleşimi uygulayın.','Apply placement before saving the project.'))
@@ -669,24 +669,9 @@ class Studio:
     def cycle_mode(self):
         self.mode={'b':'w','w':'v','v':'l','l':'p','p':'b'}[self.mode];self.scene.set_mode(self.mode);self.schedule()
     def png(self):
-        if not self.scene:return
-        w=tk.Toplevel(self.root);w.title(self.t('Bilimsel görsel','Scientific figure'));w.transient(self.root);w.configure(bg=self.bg);w.resizable(False,False)
-        p=ttk.Frame(w,style='Card.TFrame',padding=18);p.pack(fill='both',expand=True)
-        self.label(p,'Yayın görseli','Publication figure','Title.TLabel').pack(anchor='w',pady=(0,8))
-        width=tk.StringVar(value='2400');bg=tk.BooleanVar(value=True);transparent=tk.BooleanVar(value=False);size=tk.StringVar(value='1.0');cell=tk.BooleanVar(value=False);fmt=tk.StringVar(value='PNG');ghost=tk.BooleanVar(value=False)
-        f=self.row(p);self.label(f,'Genişlik (piksel)','Width (pixels)').pack(side='left');ttk.Combobox(f,textvariable=width,values=('1800','2400','3600'),state='readonly',width=9).pack(side='right')
-        f=self.row(p);self.label(f,'Dosya biçimi','File format').pack(side='left');ttk.Combobox(f,textvariable=fmt,values=('PNG','TIFF'),state='readonly',width=9).pack(side='right')
-        f=self.row(p);self.label(f,'Etiketler','Labels').pack(side='left');labelbox=ttk.Combobox(f,state='readonly',width=15,values=(self.t('Kapalı','Off'),self.t('Heteroatomlar','Heteroatoms'),self.t('Tüm atomlar','All atoms')));labelbox.current(('none','key','all').index(self.label_mode));labelbox.pack(side='right')
-        ttk.Checkbutton(p,text=self.t('Beyaz arka plan','White background'),variable=bg).pack(anchor='w',pady=4);ttk.Checkbutton(p,text=self.t('Şeffaf arka plan (PNG)','Transparent background (PNG)'),variable=transparent).pack(anchor='w',pady=4);f=self.row(p);self.label(f,'Atom ve bağ boyutu','Atom & bond scale').pack(side='left');ttk.Combobox(f,textvariable=size,values=('0.75','1.0','1.25','1.5'),state='readonly',width=8).pack(side='right');ttk.Checkbutton(p,text=self.t('Hücre sınırlarını göster','Show cell boundaries'),variable=cell).pack(anchor='w',pady=4)
-        ttk.Checkbutton(p,text=self.t('Periyodik komşuları göster','Show periodic neighbors'),variable=ghost).pack(anchor='w',pady=4)
-        self.label(p,'Açı ve gösterim korunur; yapı görsele sığdırılır. Seçim işaretleri kaydedilmez. 600 dpi; PNG veya TIFF.','Keeps view angle and representation; fits structure to figure. No selection marks. 600 dpi; PNG or TIFF.','Muted.TLabel',wraplength=325).pack(anchor='w',pady=8)
-        def save():
-            ext='.png' if fmt.get()=='PNG' else '.tiff'
-            path=filedialog.asksaveasfilename(parent=w,initialdir=self.io_dir,initialfile=self.material.lower()+ext,defaultextension=ext,filetypes=[(fmt.get(),'*'+ext)]);
-            if not path:return
-            if Path(path).suffix.lower() not in ('.png','.tif','.tiff'):raise ValueError('PNG or TIFF required.')
-            self.save_figure(path,int(width.get()),bg.get(),cell.get(),labels=('none','key','all')[labelbox.current()],ghosts=ghost.get(),transparent=transparent.get(),scale=float(size.get()));self.io_dir=str(Path(path).parent);w.destroy()
-        self.btn(p,'Görseli kaydet…','Save figure…',save,True).pack(fill='x');w.grab_set()
+        if self.scene:
+            from figure_studio import open_figure_studio
+            return open_figure_studio(self)
     def save_figure(self,p,width=2400,white=True,cell=False,labels=None,ghosts=False,transparent=False,scale=1.):
         edges=None
         if cell and self.full_cell.get():
