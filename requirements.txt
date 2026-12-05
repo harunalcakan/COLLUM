@@ -1,0 +1,10 @@
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.7
+ase>=3.22
+
+vtk>=9.2,<10
+
+Pillow>=9.5
+
+rdkit>=2024.3

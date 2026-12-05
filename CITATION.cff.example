@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the corresponding manuscript and archived release."
+title: "COLLUM: Carbon-Oriented Lattice Library for User-Driven Modeling"
+version: "1.0-rc7"
+type: software
+authors:
+  - family-names: "Nalçakan"
+    given-names: "Harun"
+    affiliation: "Ankara University, Faculty of Science, Department of Chemistry"
+    orcid: "https://orcid.org/0000-0003-3821-8681"
+  - family-names: "Köylü"
+    given-names: "Celal Yıldıray"
+    affiliation: "Ankara University, Faculty of Science, Department of Chemistry"
+  - family-names: "Önal"
+    given-names: "Müşerref"
+    affiliation: "Ankara University, Faculty of Science, Department of Chemistry"
+    orcid: "https://orcid.org/0000-0002-1540-8389"
+# Draft: confirm ORCIDs, authorship, approved license, DOI and repository-code before renaming.

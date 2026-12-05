@@ -1,0 +1,12 @@
+{
+  "id": "NN_0105",
+  "family": "NN",
+  "atom_count": 120,
+  "dopant_at_percent": 1.6666666666666667,
+  "site_labels": "N:C3;N:C3",
+  "indices_1based": "N:3;N:60",
+  "pair_distance_A": "1.386755",
+  "pair_class": "nearest_bond",
+  "orbit_size": 24,
+  "source": "FIGURE_1B_RECONSTRUCTION_UNRELAXED"
+}

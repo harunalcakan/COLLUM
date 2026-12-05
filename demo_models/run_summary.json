@@ -1,0 +1,93 @@
+{
+  "version": "0.1.0",
+  "reference_doi": "10.1038/s41598-024-59756-3",
+  "reference_source": "FIGURE_1B_RECONSTRUCTION_UNRELAXED",
+  "external_input_sha256": null,
+  "status": "UNRELAXED_NOT_DFT_VALIDATED",
+  "rectangular_repeats": [
+    2,
+    3
+  ],
+  "cell_A": [
+    20.14,
+    19.200000000000003,
+    20
+  ],
+  "base_qc": {
+    "atom_count": 20,
+    "all_carbon_degree_3": true,
+    "bond_min_A": 1.3867553767366634,
+    "bond_max_A": 1.4697063919817173,
+    "bond_count": 30,
+    "bond_cutoff_A": 1.75,
+    "min_pair_A": 1.3867553767366634
+  },
+  "supercell_qc": {
+    "atom_count": 120,
+    "all_carbon_degree_3": true,
+    "bond_min_A": 1.3867553767366634,
+    "bond_max_A": 1.4697063919817182,
+    "bond_count": 180,
+    "bond_cutoff_A": 1.75,
+    "min_pair_A": 1.3867553767366634
+  },
+  "ring_qc": {
+    "test_repeats": [
+      2,
+      3
+    ],
+    "face_counts": {
+      "4": 24,
+      "5": 24,
+      "12": 12
+    }
+  },
+  "symmetry_operation_count": 48,
+  "symmetry_tolerance_A": 0.06,
+  "raw_configuration_counts": {
+    "pristine": 1,
+    "B": 120,
+    "N": 120,
+    "BB": 7140,
+    "NN": 7140,
+    "BN": 14280
+  },
+  "unique_configuration_counts": {
+    "pristine": {
+      "unique_before_filter": 1,
+      "included": 1
+    },
+    "B": {
+      "unique_before_filter": 3,
+      "included": 3
+    },
+    "N": {
+      "unique_before_filter": 3,
+      "included": 3
+    },
+    "BB": {
+      "unique_before_filter": 179,
+      "included": 179
+    },
+    "NN": {
+      "unique_before_filter": 179,
+      "included": 179
+    },
+    "BN": {
+      "unique_before_filter": 301,
+      "included": 301
+    }
+  },
+  "exported": 13,
+  "qe_kmesh_initial_guess": [
+    4,
+    4,
+    1
+  ],
+  "distance_filter_A": null,
+  "limitations": [
+    "Geometry-only QC, not energetic or dynamical stability",
+    "Only supercell-compatible rectangular in-plane symmetries",
+    "QE input template requires PBE UPFs, cutoff/k-point/vacuum/spin convergence; even-electron spin tests also needed"
+  ]
+}

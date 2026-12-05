@@ -1,0 +1,8 @@
+# Direct dependencies actually present in Linux Python 3.13 review. Not a portable full lock.
+numpy==2.3.5
+scipy==1.17.0
+matplotlib==3.10.8
+vtk==9.6.2
+rdkit==2025.9.4
+Pillow==12.3.0
+gemmi==0.7.4
