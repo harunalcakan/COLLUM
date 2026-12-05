@@ -24,6 +24,13 @@ jobs:
         run: python -m PyInstaller --noconfirm --clean --onedir --windowed --name COLLUM --paths . --add-data examples:examples --collect-all rdkit --collect-data ase --collect-submodules ase.io --collect-submodules vtkmodules --hidden-import validation.native_smoke --hidden-import PIL._tkinter_finder --hidden-import PIL._imagingtk packaging/launch_frozen.py
       - if: runner.os == 'Linux'
         run: xvfb-run -a -s '-screen 0 1600x1000x24' python packaging/check.py
+      - name: Prepare Windows CI software OpenGL
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./.github/scripts/install-windows-osmesa.ps1
+      - name: Verify Windows software OpenGL rendering
+        if: runner.os == 'Windows'
+        run: python -c "import vtk; w=vtk.vtkRenderWindow(); assert w.GetClassName()=='vtkOSOpenGLRenderWindow',w.GetClassName(); w.SetOffScreenRendering(1); w.SetSize(48,48); r=vtk.vtkRenderer(); w.AddRenderer(r); w.Render(); assert w.SupportsOpenGL(); print(w.GetClassName()); w.Finalize()"
       - if: runner.os == 'Windows'
         run: python packaging/check.py
       - name: Archive Linux application with permissions
