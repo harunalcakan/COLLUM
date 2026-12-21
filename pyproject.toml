@@ -1,0 +1,60 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "collum"
+version = "1.0.0rc7"
+description = "Carbon-Oriented Lattice Library for User-Driven Modeling"
+readme = "README.md"
+requires-python = ">=3.10,<3.14"
+license-files = []
+authors = [
+  { name = "Harun Nalçakan" },
+  { name = "Celal Yıldıray Köylü" },
+  { name = "Müşerref Önal" },
+]
+# Blocks PyPI upload until the license is approved. Then delete this line
+# and add:  license = "MIT"   (or whichever license the authors choose)
+classifiers = ["Private :: Do Not Upload"]
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "matplotlib>=3.7",
+  "ase>=3.22",
+  "vtk>=9.2,<10",
+  "Pillow>=9.5",
+  "rdkit>=2024.3",
+]
+
+[project.scripts]
+collum = "collum_app.cli:main"
+
+[tool.hatch.build.targets.sdist]
+only-include = ["collum_app", "README.md", "defect_dialog.py", "defect_tools.py", "export_tools.py", "figure_tools.py", "graphsene_dialog.py", "graphsene_workflow.py", "grs_builder.py", "material_library.py", "molecule_io.py", "periodic_table.py", "project_tools.py", "release_tools.py", "structure_tools.py", "studio.py", "studio_extensions.py", "symmetry_validation.py", "ui_theme.py", "viewer_tools.py", "vtk_viewer.py", "examples/5_fluorouracil.xyz", "validation/native_smoke.py"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["collum_app"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"defect_dialog.py" = "collum_app/defect_dialog.py"
+"defect_tools.py" = "collum_app/defect_tools.py"
+"export_tools.py" = "collum_app/export_tools.py"
+"figure_tools.py" = "collum_app/figure_tools.py"
+"graphsene_dialog.py" = "collum_app/graphsene_dialog.py"
+"graphsene_workflow.py" = "collum_app/graphsene_workflow.py"
+"grs_builder.py" = "collum_app/grs_builder.py"
+"material_library.py" = "collum_app/material_library.py"
+"molecule_io.py" = "collum_app/molecule_io.py"
+"periodic_table.py" = "collum_app/periodic_table.py"
+"project_tools.py" = "collum_app/project_tools.py"
+"release_tools.py" = "collum_app/release_tools.py"
+"structure_tools.py" = "collum_app/structure_tools.py"
+"studio.py" = "collum_app/studio.py"
+"studio_extensions.py" = "collum_app/studio_extensions.py"
+"symmetry_validation.py" = "collum_app/symmetry_validation.py"
+"ui_theme.py" = "collum_app/ui_theme.py"
+"viewer_tools.py" = "collum_app/viewer_tools.py"
+"vtk_viewer.py" = "collum_app/vtk_viewer.py"
+"examples/5_fluorouracil.xyz" = "collum_app/examples/5_fluorouracil.xyz"
+"validation/native_smoke.py" = "collum_app/validation/native_smoke.py"

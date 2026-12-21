@@ -6,14 +6,22 @@
 
 A geometry-preparation desktop application for graphene, graphsene, biphenylene and popgraphene. It enumerates fixed-cell substitution orbits with multiplicities, supports seeded removal-only defects, rigid molecular placement and traceable export. It does not calculate energies or relax structures.
 
-## Installation and launch (Python 3.12 with Tk)
+## Installation and launch
 
-- Windows: `Setup_Windows.bat`, then `Start_Windows.bat`.
-- Linux: `bash setup_linux.sh`, then `bash start_linux.sh`.
-- WSLg: `bash setup_wsl.sh`, then `bash start_wsl.sh`.
-- macOS: experimental legacy launchers only; outside v1.0 scope.
+Supported: Windows 10/11 (x64) and Ubuntu on WSL2 (WSLg).
 
-These are source-based launchers, not standalone installers. See `README_history_rc6.md` for detailed usage, controls and compatibility paths. Native Windows x64 and Ubuntu 22.04 WSL2 x86-64 source and packaged GUI smoke tests passed on 5 December 2026. Standalone Linux and clean-host installation are not yet verified. Do not treat a CI run as human usability evidence.
+**Windows:** run `COLLUM-<version>-Windows-x64-Setup.exe`; Python is not required. The installer is not code-signed, so Windows SmartScreen may show a warning.
+
+**WSL / Ubuntu:** install the system libraries and pipx once, then install the wheel:
+
+```bash
+sudo apt update && sudo apt install -y pipx python3-tk python3-venv libgl1 fonts-dejavu-core
+pipx install ./collum-1.0.0rc7-py3-none-any.whl
+pipx ensurepath   # then open a new terminal
+collum
+```
+
+Developers can still run from source with the `setup_*` and `start_*` scripts. See `README_history_rc6.md` for detailed usage and controls. Native Windows x64 and Ubuntu 22.04 WSL2 source and packaged GUI smoke tests passed on 5 December 2026. Do not treat a CI run as human usability evidence.
 
 ## Validation
 
