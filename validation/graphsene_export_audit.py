@@ -1,7 +1,7 @@
 """Independently parse all four export formats for every 80-site N4 orbit and 17 examples."""
 import argparse,csv,json,sys,tempfile,re,hashlib
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'collum'))
 import numpy as np
 import gemmi
 from scipy.optimize import linear_sum_assignment

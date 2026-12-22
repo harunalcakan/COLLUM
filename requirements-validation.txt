@@ -1,3 +1,0 @@
--r requirements.txt
-spglib>=2.0
-gemmi>=0.6

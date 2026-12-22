@@ -16,3 +16,4 @@ packaging_evidence/
 SHA256SUMS.txt
 .env
 .env.*
+dist_installer/
