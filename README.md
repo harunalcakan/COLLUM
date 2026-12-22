@@ -1,4 +1,4 @@
-# COLLUM
+# COLLUM v1.0
 
 **Carbon-Oriented Lattice Library for User-Driven Modeling**
 
@@ -16,18 +16,20 @@ COLLUM prepares atomistic starting geometries of Graphsene and other two-dimensi
 
 ## Installation
 
-Target platforms: Ubuntu 22.04 and 24.04 (including WSL2 with WSLg). A graphical session is required. Native Windows x64 is an evaluation target; Windows packaging and GUI checks are performed separately. macOS is not supported. Use Python 3.10–3.12.
+Target platforms: Ubuntu 22.04 and 24.04 (including WSL2 with WSLg). A graphical session is required. Native Windows x64 is tested with a separately packaged executable. Windows and WSL graphical operation has also been checked by the developer; performance may vary with hardware and graphics drivers. macOS is not supported. Use Python 3.10–3.12.
 
-**This repository is currently a pre-release evaluation candidate.** The final public-use license is pending approval. When it is confirmed, users can install from the tagged release using pipx. For authorized evaluation of the current source:
+**Version 1.0.0 is prepared for private evaluation.** Public distribution and its license are pending approval. When it is confirmed, users can install from the tagged release using pipx. For authorized evaluation of the current source:
 
 ```bash
 sudo apt update
-sudo apt install -y pipx git python3-tk libgl1 libegl1 fonts-dejavu-core
-pipx install git+https://github.com/harunalcakan/COLLUM
+sudo apt install -y pipx git gh python3-tk libgl1 libegl1 fonts-dejavu-core
+gh auth login
+gh auth setup-git
+pipx install git+https://github.com/harunalcakan/COLLUM@main
 pipx ensurepath
 ```
 
-Open a new terminal and run `collum`. For WSL, run these commands in the Ubuntu terminal, not PowerShell. To update an authorized Git-based install: `pipx install --force git+https://github.com/harunalcakan/COLLUM`. Record the commit used for reproducible work. There is no PyPI release announced here.
+Open a new terminal and run `collum`. For WSL, run these commands in the Ubuntu terminal, not PowerShell. To update an authorized Git-based install: `pipx install --force git+https://github.com/harunalcakan/COLLUM@main`. Record the commit used for reproducible work. Run `collum --version` to verify the installation. PyPI publication is not yet authorized.
 
 ### Windows (authorized evaluation)
 

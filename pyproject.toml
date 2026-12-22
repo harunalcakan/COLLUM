@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "collum"
-version = "1.0.0rc12"
+version = "1.0.0"
 description = "Carbon-Oriented Lattice Library for User-Driven Modeling"
 readme = "README.md"
 requires-python = ">=3.10,<3.13"

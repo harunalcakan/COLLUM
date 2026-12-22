@@ -7,6 +7,10 @@ from pathlib import Path
 def main():
     # The modules use flat imports (import grs_builder), so expose this folder.
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+    if sys.argv[1:] == ["--version"]:
+        from version_info import APP_VERSION
+        print("COLLUM " + APP_VERSION)
+        return
     if not (sys.platform.startswith("linux") or sys.platform == "win32"):
         raise SystemExit("COLLUM targets Windows, Linux and WSL.")
     if sys.platform.startswith("linux") and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):

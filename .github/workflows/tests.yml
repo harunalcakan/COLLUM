@@ -31,6 +31,22 @@ jobs:
         run: |
           cd /tmp
           env -u PYTHONPATH xvfb-run -a timeout 20 /tmp/venv/bin/collum || [ $? -eq 124 ]
+      - name: Build and verify private Python distribution
+        if: matrix.os == 'ubuntu-22.04' && github.event.repository.private == true
+        run: |
+          /tmp/venv/bin/python -m pip install build twine
+          /tmp/venv/bin/python -m build
+          /tmp/venv/bin/python -m twine check dist/*
+          /tmp/venv/bin/python -m pip install --no-deps --force-reinstall dist/*.whl
+          (cd /tmp && env -u PYTHONPATH /tmp/venv/bin/collum --version | grep -Fx 'COLLUM 1.0.0')
+          (cd dist && sha256sum *.whl *.tar.gz > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'ubuntu-22.04' && github.event.repository.private == true
+        with:
+          name: PRIVATE-COLLUM-python-distribution
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         if: always()
         with:

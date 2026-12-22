@@ -13,7 +13,7 @@ def main():
     try:
         assert a.editor is None and a.lang=='en'
         a.material_choice.set('Graphsene');a.nx.set('2');a.ny.set('3');a.family.set('BN');a.generate();root.update()
-        assert len(a.models)==301 and len(a.editor.sy)==120 and 'COLLUM' in root.title()
+        assert len(a.models)==301 and len(a.editor.sy)==120 and root.title().startswith('COLLUM v1.0')
         a.selected=[0];a.edit('N');a.undo();root.update()
         a.navigate(1);a.accept_mol(from_smiles('O'));root.update();assert a.mol is not None
         # Independent output test with non-ASCII and whitespace in path.

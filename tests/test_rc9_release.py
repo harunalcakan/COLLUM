@@ -4,14 +4,15 @@ from pathlib import Path
 from PIL import Image
 from figure_record import read_record, write_record, sidecar, digest, validate_panels
 from figure_render import settings
-from version_info import APP_VERSION, provenance, GENERAL_ENGINE, GRAPHSENE_ENGINE
+from version_info import APP_VERSION, DISPLAY_LABEL, provenance, GENERAL_ENGINE, GRAPHSENE_ENGINE
 
 def panel():
     return dict(snapshot=dict(data=dict(symbols=["C","N"],positions=[[0,0,0],[1.42,0,0]],segments=[[[0,0,0],[1.42,0,0]]]),mode="b",camera=dict(position=[0,0,10],focal=[0,0,0],up=[0,1,0],scale=2,parallel=True),surface_count=2,extra_edges=[]),options=settings())
 
 class RC9Tests(unittest.TestCase):
     def test_identity(self):
-        self.assertEqual(APP_VERSION,"1.0.0rc12")
+        self.assertEqual(APP_VERSION,"1.0.0")
+        self.assertEqual(DISPLAY_LABEL,"COLLUM v1.0")
         self.assertEqual(provenance(GENERAL_ENGINE)["geometry_engine_version"],"1.0-rc6")
         import graphsene_workflow as gw
         p=gw.reference(1,1,"rectangular")

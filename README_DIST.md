@@ -1,4 +1,4 @@
-# COLLUM — native Windows evaluation package
+# COLLUM v1.0 — native Windows evaluation package
 
 Extract the complete ZIP to a local folder. Run COLLUM.exe; do not move the EXE away from _internal or companion files. Windows Python, WSL and separate pip installations are not required for this package. An unsigned executable may trigger Windows SmartScreen.
 

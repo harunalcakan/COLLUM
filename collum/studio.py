@@ -8,7 +8,7 @@ import numpy as np
 import vtk
 from vtk.util.numpy_support import vtk_to_numpy
 from PIL import Image, ImageTk
-from version_info import provenance, GENERAL_ENGINE
+from version_info import provenance, GENERAL_ENGINE, DISPLAY_LABEL
 import grs_builder as g
 import material_library as ml
 import release_tools as rt
@@ -33,7 +33,7 @@ class Studio:
         self.root=root; self.lang='en'; self.dark=True; self.page=0;self.material='Graphsene';self.ref=ml.reference(self.material);self.material_choice=tk.StringVar(value=self.material);self.editor=None;self.mol=None;self.pose=None;self.extras=[];self.models=[];self.idx=0;self.selected=[];self.pending=None;self.scene=None;self.photo=None;self.drag=None
         self.nx=tk.StringVar(value='2');self.ny=tk.StringVar(value='3');self.z=tk.StringVar(value='20');self.family=tk.StringVar(value='pristine');self.element=tk.StringVar(value='B');self.coords=[tk.StringVar(value='0') for _ in range(6)];self.output={k:tk.BooleanVar(value=k in ('xyz','cif','vasp')) for k in ('xyz','cif','vasp','qe','gaussian','pdb')};self.charge=tk.StringVar(value='0');self.mult=tk.StringVar(value='1');self.status=tk.StringVar();self.details=tk.StringVar();self.measure=tk.StringVar();self.mode='b';self.label_mode="none";self.full_cell=tk.BooleanVar(value=False);self.ghosts=tk.BooleanVar(value=True);self.cap=tk.BooleanVar(value=True);self.io_dir=default_directory();self.fetch_queue=queue.Queue();self.fetch_busy=False
         self.project_path=None;self.disk_signature=None;self.saved_signature=None;self.panel_hidden=False;self.panel_width=350;self.pointer_mode='rotate';self.section_states={};self._tip=None;self._tip_job=None;self._initializing=True
-        root.title('COLLUM');root.geometry('1240x800');root.minsize(1000,620)
+        root.title(DISPLAY_LABEL);root.geometry('1240x800');root.minsize(1000,620)
         self.win=vtk.vtkRenderWindow();self.win.SetOffScreenRendering(1);self.win.SetMultiSamples(4)
         self._frame_filter=vtk.vtkWindowToImageFilter();self._frame_filter.SetInput(self.win);self._frame_filter.ReadFrontBufferOff()
         self.undo_stack=[];self.redo_stack=[];self.drag_group=None;self.drag_delta=None;self.move_mode="view";self.selection_mode="rect";self.selection_path=[];self.grid_mode="off";self.grid_actors=[];self.frame_image=None;self.preview_window=None;self.build_ui();load_default and self.generate();self._initializing=False;self.mark_saved();self.bind_shortcuts();root.protocol('WM_DELETE_WINDOW',lambda:self.guard(self.close));
@@ -86,7 +86,7 @@ class Studio:
         if self.pending:self.root.after_cancel(self.pending);self.pending=None
         for w in self.root.winfo_children():w.destroy()
         self.palette();r=self.root
-        header=ttk.Frame(r,padding=(12,4));header.pack(fill='x');ttk.Label(header,text='COLLUM',style='Brand.TLabel').pack(side='left')
+        header=ttk.Frame(r,padding=(12,4));header.pack(fill='x');ttk.Label(header,text=DISPLAY_LABEL,style='Brand.TLabel').pack(side='left')
         self.btn(header,'Aç','Open',self.open_project).pack(side='right',padx=2);self.btn(header,'Kaydet','Save',self.save_project).pack(side='right',padx=2);b=self.btn(header,'Farklı kaydet','Save as',lambda:self.save_project(save_as=True));b.pack(side='right',padx=2);self.btn(header,'EN','TR',self.switch_lang).pack(side='right');self.btn(header,'Açık' if self.dark else 'Koyu','Light' if self.dark else 'Dark',self.switch_theme).pack(side='right',padx=2)
         self.project_hint=ttk.Label(header,text='',width=16,style='Status.TLabel');self.project_hint.pack(side='left',padx=5)
         nav=ttk.Frame(r,padding=(12,0));nav.pack(fill='x')
@@ -553,7 +553,7 @@ class Studio:
     def mark_saved(self):self.saved_signature=self.signature();self.update_document_status()
     def update_document_status(self,*_):
         if not self.editor or self._initializing or not self.scene:return
-        self.update_material_label();name=self.project_path.name if self.project_path else '';dirty=self.dirty();self.root.title('COLLUM'+(f' — {name}' if name else '')+(' *' if dirty else ''))
+        self.update_material_label();name=self.project_path.name if self.project_path else '';dirty=self.dirty();self.root.title(DISPLAY_LABEL+(f' — {name}' if name else '')+(' *' if dirty else ''))
         if hasattr(self,'project_hint') and self.project_hint.winfo_exists():self.project_hint.configure(text=('* ' if dirty else '')+name[:21])
     def save_project(self,save_as=False):
         if self.pose_pending():raise ValueError(self.t('Önce yerleşimi uygulayın.','Apply placement before saving the project.'))
