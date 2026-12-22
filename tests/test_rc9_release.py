@@ -11,7 +11,7 @@ def panel():
 
 class RC9Tests(unittest.TestCase):
     def test_identity(self):
-        self.assertEqual(APP_VERSION,"1.0.0rc11")
+        self.assertEqual(APP_VERSION,"1.0.0rc12")
         self.assertEqual(provenance(GENERAL_ENGINE)["geometry_engine_version"],"1.0-rc6")
         import graphsene_workflow as gw
         p=gw.reference(1,1,"rectangular")

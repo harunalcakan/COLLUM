@@ -37,3 +37,43 @@ jobs:
           name: evidence-${{ matrix.os }}
           path: /tmp/evidence/
           if-no-files-found: warn
+  windows-native:
+    if: github.event.repository.private == true
+    runs-on: windows-2022
+    timeout-minutes: 50
+    env:
+      PYTHONPATH: collum
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test and build dependencies
+        run: python -m pip install ".[test]" "pyinstaller>=6.11,<7"
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Build native Windows application
+        run: python packaging/build.py
+      - name: Prepare CI-only OpenGL software fallback
+        shell: pwsh
+        run: ./.github/scripts/install-windows-osmesa.ps1
+      - name: Frozen GUI tests
+        timeout-minutes: 8
+        run: python packaging/check.py
+      - name: Archive verified Windows application
+        run: |
+          python -c "import shutil; shutil.make_archive('COLLUM-windows-x64','zip','dist')"
+          python -c "import hashlib,pathlib; p=pathlib.Path('COLLUM-windows-x64.zip'); h=hashlib.file_digest(p.open('rb'),'sha256').hexdigest(); pathlib.Path('SHA256SUMS.txt').write_bytes((h+'  '+p.name+'\n').encode('ascii'))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PRIVATE-COLLUM-windows-x64
+          path: |
+            COLLUM-windows-x64.zip
+            SHA256SUMS.txt
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-packaging-evidence
+          path: packaging_evidence/
+          if-no-files-found: warn

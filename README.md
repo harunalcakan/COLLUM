@@ -16,7 +16,7 @@ COLLUM prepares atomistic starting geometries of Graphsene and other two-dimensi
 
 ## Installation
 
-Target platforms: Ubuntu 22.04 and 24.04 (including WSL2 with WSLg). A graphical session is required. Native Windows and macOS are not supported by this package. Use Python 3.10–3.12.
+Target platforms: Ubuntu 22.04 and 24.04 (including WSL2 with WSLg). A graphical session is required. Native Windows x64 is an evaluation target; Windows packaging and GUI checks are performed separately. macOS is not supported. Use Python 3.10–3.12.
 
 **This repository is currently a pre-release evaluation candidate.** The final public-use license is pending approval. When it is confirmed, users can install from the tagged release using pipx. For authorized evaluation of the current source:
 
@@ -28,6 +28,10 @@ pipx ensurepath
 ```
 
 Open a new terminal and run `collum`. For WSL, run these commands in the Ubuntu terminal, not PowerShell. To update an authorized Git-based install: `pipx install --force git+https://github.com/harunalcakan/COLLUM`. Record the commit used for reproducible work. There is no PyPI release announced here.
+
+### Windows (authorized evaluation)
+
+A native Windows x64 package is built in the private GitHub workflow. Extract the entire ZIP and launch `COLLUM.exe`; no WSL installation is required. Do not move the EXE away from its companion files. The package is for authorized testing until licensing and redistribution review are complete.
 
 ## Quick start
 

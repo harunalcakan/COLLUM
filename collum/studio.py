@@ -8,7 +8,7 @@ import numpy as np
 import vtk
 from vtk.util.numpy_support import vtk_to_numpy
 from PIL import Image, ImageTk
-from version_info import APP_VERSION, provenance, GENERAL_ENGINE
+from version_info import provenance, GENERAL_ENGINE
 import grs_builder as g
 import material_library as ml
 import release_tools as rt
@@ -35,6 +35,7 @@ class Studio:
         self.project_path=None;self.disk_signature=None;self.saved_signature=None;self.panel_hidden=False;self.panel_width=350;self.pointer_mode='rotate';self.section_states={};self._tip=None;self._tip_job=None;self._initializing=True
         root.title('COLLUM');root.geometry('1240x800');root.minsize(1000,620)
         self.win=vtk.vtkRenderWindow();self.win.SetOffScreenRendering(1);self.win.SetMultiSamples(4)
+        self._frame_filter=vtk.vtkWindowToImageFilter();self._frame_filter.SetInput(self.win);self._frame_filter.ReadFrontBufferOff()
         self.undo_stack=[];self.redo_stack=[];self.drag_group=None;self.drag_delta=None;self.move_mode="view";self.selection_mode="rect";self.selection_path=[];self.grid_mode="off";self.grid_actors=[];self.frame_image=None;self.preview_window=None;self.build_ui();load_default and self.generate();self._initializing=False;self.mark_saved();self.bind_shortcuts();root.protocol('WM_DELETE_WINDOW',lambda:self.guard(self.close));
         self.measure.trace_add('write',self.update_measure_layout)
         for v in (self.material_choice,self.nx,self.ny,self.z,self.family,*self.coords,*self.output.values(),self.charge,self.mult,self.cap):v.trace_add('write',self.update_document_status)
@@ -85,7 +86,7 @@ class Studio:
         if self.pending:self.root.after_cancel(self.pending);self.pending=None
         for w in self.root.winfo_children():w.destroy()
         self.palette();r=self.root
-        header=ttk.Frame(r,padding=(12,4));header.pack(fill='x');ttk.Label(header,text='COLLUM',style='Brand.TLabel').pack(side='left');ttk.Label(header,text=f'v{APP_VERSION}',style='Status.TLabel').pack(side='left',padx=8)
+        header=ttk.Frame(r,padding=(12,4));header.pack(fill='x');ttk.Label(header,text='COLLUM',style='Brand.TLabel').pack(side='left')
         self.btn(header,'Aç','Open',self.open_project).pack(side='right',padx=2);self.btn(header,'Kaydet','Save',self.save_project).pack(side='right',padx=2);b=self.btn(header,'Farklı kaydet','Save as',lambda:self.save_project(save_as=True));b.pack(side='right',padx=2);self.btn(header,'EN','TR',self.switch_lang).pack(side='right');self.btn(header,'Açık' if self.dark else 'Koyu','Light' if self.dark else 'Dark',self.switch_theme).pack(side='right',padx=2)
         self.project_hint=ttk.Label(header,text='',width=16,style='Status.TLabel');self.project_hint.pack(side='left',padx=5)
         nav=ttk.Frame(r,padding=(12,0));nav.pack(fill='x')
@@ -430,7 +431,13 @@ class Studio:
     def draw(self):
         self.pending=None
         if not self.scene:return
-        w,h=max(2,self.canvas.winfo_width()),max(2,self.canvas.winfo_height());self.win.SetSize(w,h);self.win.Render();f=vtk.vtkWindowToImageFilter();f.SetInput(self.win);f.ReadFrontBufferOff();f.Update();a=vtk_to_numpy(f.GetOutput().GetPointData().GetScalars()).reshape(h,w,-1)[::-1].copy();im=Image.fromarray(a);draw_axes(im,self.scene.ren.GetActiveCamera(),self.dark);self.frame_image=im;self.show_frame()
+        w,h=max(2,self.canvas.winfo_width()),max(2,self.canvas.winfo_height())
+        if tuple(self.win.GetSize())!=(w,h):self.win.SetSize(w,h)
+        # Initialize the context once; subsequently let the capture filter render exactly once.
+        if self.win.GetNeverRendered():self.win.Render()
+        f=self._frame_filter;f.Modified();f.Update()
+        a=vtk_to_numpy(f.GetOutput().GetPointData().GetScalars()).reshape(h,w,-1)[::-1].copy()
+        im=Image.fromarray(a);draw_axes(im,self.scene.ren.GetActiveCamera(),self.dark);self.frame_image=im;self.show_frame()
     def press(self,e):
         self.drag=(e.x,e.y);self.press_origin=self.drag;self.drag_group=None;self.drag_delta=np.zeros(3)
         if self.scene and self.move_mode!='view' and not e.state&1:
@@ -620,8 +627,9 @@ class Studio:
         self.selected=list(indices);self.scene.select_area(indices);n=len(self.editor.sy);a=sum(i<n for i in indices);b=len(indices)-a;self.measure.set(self.t(f'{len(indices)} atom seçildi: {a} yüzey, {b} molekül (tüm derinlikler).',f'{len(indices)} atoms selected: {a} surface, {b} molecule (all depths).'));self.schedule()
     def show_frame(self):
         if self.frame_image is None:return
-        im=self.frame_image.copy()
-        if self.selection_path:draw_selection(im,self.selection_path,self.selection_mode,self.dark)
+        im=self.frame_image
+        if self.selection_path:
+            im=im.copy();draw_selection(im,self.selection_path,self.selection_mode,self.dark)
         self.photo=ImageTk.PhotoImage(im);self.canvas.configure(image=self.photo)
     def right_press(self,e):
         self.selection_path=[(e.x,e.y)];self.right_origin=(e.x,e.y)

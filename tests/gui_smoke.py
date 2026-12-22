@@ -31,6 +31,23 @@ def main():
         gc['representation'].set('primitive');gc['nx'].set('1');gc['ny'].set('1');gc['mode'].set('pristine');gc['generate']();root.update();assert len(gc['current']()[0][0])==10
         w.destroy()
         a.navigate(0);a.generate();root.update()
+        from PIL import ImageChops
+        # Test that the reused capture pipeline refreshes after camera changes.
+        # Cancel the queued redraw before driving the same draw method explicitly.
+        if a.pending is not None:root.after_cancel(a.pending)
+        a.draw()
+        before=a.frame_image.copy()
+        assert max(hi-lo for lo,hi in before.getextrema())>40
+        from project_tools import camera_state,restore_camera
+        cam=a.scene.ren.GetActiveCamera()
+        saved=camera_state(cam)
+        renders=[]
+        obs=a.win.AddObserver('EndEvent',lambda *_:renders.append(1))
+        cam.Azimuth(25);a.draw()
+        a.win.RemoveObserver(obs)
+        assert len(renders)==1, ('render count',len(renders))
+        assert ImageChops.difference(before,a.frame_image).getbbox()
+        restore_camera(cam,saved);a.scene.ren.ResetCameraClippingRange();a.draw()
         from figure_studio_smoke import run
         figure_report=run(a,root,out)
         report={'status':'PASS','figure_studio':figure_report,'platform':platform.platform(),'python':sys.version,'tk':root.tk.call('info','patchlevel'),'window_system':root.tk.call('tk','windowingsystem'),'graphsene_rc7_workflow':'PASS','catalog_members':301,'surface_sites':120,'scope':'automated graphical smoke, not independent human usability'}

@@ -3,7 +3,7 @@ from functools import lru_cache
 from pathlib import Path
 import json, re, subprocess, sys
 
-APP_VERSION = "1.0.0rc11"
+APP_VERSION = "1.0.0rc12"
 APP_LABEL = "COLLUM " + APP_VERSION
 GENERAL_ENGINE = "1.0-rc6"
 GRAPHSENE_ENGINE = "1.0-rc10"
