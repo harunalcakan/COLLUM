@@ -13,11 +13,20 @@ DOI='10.1038/s41598-024-59756-3'
 # These are reconstructed, NOT author-supplied relaxed coordinates.
 SEED=[(23,0,'C1'),(96.5,19.5,'C3'),(51.5,31,'C2'),(108.5,59,'C2'),(63.5,70.5,'C3')]
 
-def reference():
-    rows=[(sign*x,y,t) for x,y,t in SEED for sign in (-1,1)]
+def reference(reference_kind='historical'):
+    # Preserve historical results and IDs; projected coordinates are opt-in.
+    if reference_kind not in ('historical','projected'):
+        raise ValueError('Unknown Graphsene reference.')
+    seed=list(SEED)
+    if reference_kind=='projected':
+        for i,j in ((1,4),(2,3)):
+            correction=(160.5-seed[i][0]-seed[j][0])/2
+            for k in (i,j):
+                x,y,t=seed[k]; seed[k]=(x+correction,y,t)
+    rows=[(sign*x,y,t) for x,y,t in seed for sign in (-1,1)]
     rows += [(x+160.5,y+90,t) for x,y,t in rows[:10]]
     xy=np.array([[(x/321)%1,(y/180)%1] for x,y,_ in rows])
-    return xy, np.array([10.07,6.40]), [t for _,_,t in rows], 'FIGURE_1B_RECONSTRUCTION_UNRELAXED'
+    return xy, np.array([10.07,6.40]), [t for _,_,t in rows], ('SYMMETRY_PROJECTED_FIGURE_1B_UNRELAXED' if reference_kind=='projected' else 'FIGURE_1B_RECONSTRUCTION_UNRELAXED')
 
 def read_reference(path):
     try:
@@ -181,6 +190,7 @@ def plot(folder,xy,L,rows):
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--input',type=Path,help='Optional ASE-readable pristine rectangular 20-C file')
+    ap.add_argument('--reference',choices=('historical','projected'),default='historical',help='Built-in reconstruction; projected is unrelaxed')
     ap.add_argument('--nx',type=int,default=2); ap.add_argument('--ny',type=int,default=3)
     ap.add_argument('--vacuum',type=float,default=20,help='Cell height in Å for planar sheet')
     ap.add_argument('--symtol',type=float,default=0.06,help='In-plane symmetry mapping tolerance Å')
@@ -191,7 +201,8 @@ def main():
     if not (1<=a.nx<=6 and 1<=a.ny<=6 and a.nx*a.ny<=16): ap.error('Choose 1–6 repeats per axis, product <=16 (pair enumeration safety limit).')
     if a.vacuum<15 or not (0<a.symtol<=0.15) or (a.max_distance is not None and a.max_distance<=0): ap.error('vacuum >=15 Å, symtol (0,0.15], pair distance >0')
     if a.catalog_only and a.export_ids: ap.error('--catalog-only and --export-ids are mutually exclusive')
-    xy,L,sites,src=read_reference(a.input) if a.input else reference(); baseqc=qc(xy,L)
+    if a.input and a.reference!='historical': ap.error('--input and --reference projected are mutually exclusive')
+    xy,L,sites,src=read_reference(a.input) if a.input else reference(a.reference); baseqc=qc(xy,L)
     # Ring test on a 2x3-or-larger cell avoids degenerate minimum-image faces in small cells.
     testxy,testL,_=supercell(xy,L,sites,max(2,a.nx),max(3,a.ny)); ringdata=ring_qc(testxy,testL)
     xy,L,sites=supercell(xy,L,sites,a.nx,a.ny); qcdata=qc(xy,L); ops=operations(xy,L,a.symtol)

@@ -4,11 +4,11 @@ build-backend = "hatchling.build"
 
 [project]
 name = "collum"
-version = "1.0.0"
+version = "1.0.0rc11"
 description = "Carbon-Oriented Lattice Library for User-Driven Modeling"
 readme = "README.md"
-requires-python = ">=3.10,<3.15"
-license-files = []
+requires-python = ">=3.10,<3.13"
+license-files = ["THIRD_PARTY_NOTICES.md"]
 authors = [
   { name = "Harun Nalçakan" },
   { name = "Celal Yıldıray Köylü" },
@@ -29,6 +29,10 @@ dependencies = [
   "rdkit>=2024.3",
 ]
 
+[project.urls]
+Repository = "https://github.com/harunalcakan/COLLUM"
+Issues = "https://github.com/harunalcakan/COLLUM/issues"
+
 [project.optional-dependencies]
 test = ["spglib>=2.0", "gemmi>=0.6"]
 
@@ -36,7 +40,7 @@ test = ["spglib>=2.0", "gemmi>=0.6"]
 collum = "collum.cli:main"
 
 [tool.hatch.build.targets.sdist]
-only-include = ["collum", "README.md"]
+only-include = ["collum", "README.md", "THIRD_PARTY_NOTICES.md", "LICENSE.proposed.txt", "CITATION.cff", "tests", "validation", "pyproject.toml"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["collum"]

@@ -2,68 +2,76 @@
 
 **Carbon-Oriented Lattice Library for User-Driven Modeling**
 
-COLLUM is a desktop application for preparing geometries of two-dimensional carbon materials (graphene, graphsene, biphenylene and popgraphene) for atomistic calculations.
+COLLUM prepares atomistic starting geometries of Graphsene and other two-dimensional carbon allotropes for computational materials research. Its graphical workspace connects lattice construction, structural editing, visualization and export without requiring users to write a structure-generation script.
 
-## Features
+## What COLLUM can do
 
-- Build supercells and enumerate symmetry-inequivalent B/N substitutions with their multiplicities
-- Create vacancies and pores
-- Place rigid molecules loaded from a file, a SMILES string or PubChem
-- Export to XYZ, CIF, VASP POSCAR, Quantum ESPRESSO geometry cards, PDB and Gaussian input
-- Save projects and produce figures, with metadata for traceability
+- Build pristine Graphsene, graphene, biphenylene and popgraphene supercells.
+- Enumerate symmetry-distinct B/N substitutions, retain site IDs and report multiplicities.
+- Generate graphene-family vacancies and pores; explore Graphsene single/double vacancies and N4 coordination motifs in the dedicated Graphsene workspace.
+- Choose reconstructed historical or symmetry-projected Graphsene references in that workspace, preview the pristine primitive cell, and optionally place metals at selected defect sites.
+- Position rigid molecular geometries from files, SMILES or PubChem.
+- Export periodic XYZ, CIF, POSCAR, PDB and Quantum ESPRESSO geometry cards, plus Gaussian input for finite clusters.
+- Save editable projects and prepare publication figures with camera, colors, scale bars, legends, multipanel PNG/TIFF output and render records.
 
 ## Installation
 
-Linux or Windows Subsystem for Linux (WSL2 with WSLg), Python 3.10 or newer.
+Target platforms: Ubuntu 22.04 and 24.04 (including WSL2 with WSLg). A graphical session is required. Native Windows and macOS are not supported by this package. Use Python 3.10–3.12.
+
+**This repository is currently a pre-release evaluation candidate.** The final public-use license is pending approval. When it is confirmed, users can install from the tagged release using pipx. For authorized evaluation of the current source:
 
 ```bash
-sudo apt update && sudo apt install -y pipx git python3-tk libgl1 fonts-dejavu-core
+sudo apt update
+sudo apt install -y pipx git python3-tk libgl1 libegl1 fonts-dejavu-core
 pipx install git+https://github.com/harunalcakan/COLLUM
 pipx ensurepath
 ```
 
-Open a new terminal and run:
-
-```bash
-collum
-```
-
-To update: `pipx install --force git+https://github.com/harunalcakan/COLLUM`
+Open a new terminal and run `collum`. For WSL, run these commands in the Ubuntu terminal, not PowerShell. To update an authorized Git-based install: `pipx install --force git+https://github.com/harunalcakan/COLLUM`. Record the commit used for reproducible work. There is no PyPI release announced here.
 
 ## Quick start
 
-1. Choose a material, the number of repeats and a doping mode, then click **Generate**.
-2. Right-click atoms to edit them, or use **GrS / Defect tools** for vacancies.
-3. Optionally add a molecule in **Adsorption**.
-4. Choose the formats in **Export**.
+1. Choose a material, repeats and substitution mode, then select **Generate**.
+2. Select a catalogue entry or edit individual sites; use the dedicated Graphsene and defect tools for specialized models.
+3. Optionally place a molecule or metal. This is a starting configuration, not an adsorption calculation.
+4. Export the geometry and its metadata; use **Figure** to prepare an image.
+5. Supply calculation settings in the chosen electronic-structure program and optimize as appropriate.
 
-Press `F1` in the application for mouse and keyboard controls.
+Press **F1** for mouse and keyboard controls.
 
-## Scope and limitations
+## Scientific scope
 
-- COLLUM prepares geometries. It does not calculate energies, relax structures or assess stability.
-- The main workspace uses rectangular planar cells with at most 320 surface sites.
-- Symmetry reduction is geometric and tolerance-dependent. It is not an energy ranking.
-- The graphsene geometry is a reconstruction, not the original relaxed coordinates.
+COLLUM is a geometry preparation tool. Neither symmetry equivalence nor a contact-distance screen establishes energetic equivalence, relaxed stability, binding strength or catalytic activity. Exported QE cards require calculation settings and pseudopotentials. The planar rectangular editor is limited to 320 surface sites.
 
-## Development
+Graphsene coordinates are reconstructed from the published structure and cell metrics (DOI: 10.1038/s41598-024-59756-3). The optional symmetry-projected reference is derived from that reconstruction; neither represents original author-supplied or DFT-relaxed coordinates. The historical reference remains the default for reproducibility. See [third-party notices](THIRD_PARTY_NOTICES.md) for sources.
+
+## Testing and reproducibility
+
+For development or authorized evaluation:
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[test]"
-PYTHONPATH=collum python -m unittest discover -s tests
+sudo apt install -y python3-venv python3-tk xvfb xauth libgl1 libegl1 fonts-dejavu-core
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[test]"
+PYTHONPATH=collum xvfb-run -a python -m unittest discover -s tests -v
 ```
 
-| Folder | Contents |
+The CI workflow runs unit tests, independent geometry and export audits, and graphical smoke tests. These are automated tests, not independent human usability studies. See the Actions results for the exact commit.
+
+| Directory | Purpose |
 |---|---|
-| `collum/` | Application source |
-| `tests/` | Unit tests and GUI smoke test |
-| `validation/` | Independent geometry, symmetry and export checks |
+| `collum/` | Application |
+| `tests/` | Regression and graphical tests |
+| `validation/` | Scientific verification scripts |
 
-## Authors
+## Citation and authors
 
-Harun Nalçakan, Celal Yıldıray Köylü and Müşerref Önal (Ankara University, Department of Chemistry).
+Harun Nalçakan, Celal Yıldıray Köylü and Müşerref Önal
+Ankara University, Faculty of Science, Department of Chemistry.
 
-## Citation and license
+Please cite the software version or commit used (see [CITATION.cff](CITATION.cff)). Publication DOI details will be added when available.
 
-Citation details will be added with the publication. The license is pending approval by the authors; see `LICENSE.proposed.txt`.
+## License
+
+The proposed MIT license is not yet adopted. Public visibility on GitHub does not itself grant an open-source license. The authors must confirm rights and third-party terms before a final release or PyPI publication. See [LICENSE.proposed.txt](LICENSE.proposed.txt).

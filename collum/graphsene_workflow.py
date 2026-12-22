@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import grs_builder as g
 from molecule_io import export_bundle
+from version_info import provenance, GRAPHSENE_ENGINE
 
 DOI='10.1016/j.ijhydene.2025.03.339'
 # S1b projected site mapping on the built-in 2x2 rectangular reference; not author coordinates.
@@ -15,9 +16,9 @@ DOI='10.1016/j.ijhydene.2025.03.339'
 LITERATURE=[((10,11),(6,7,14,15)),((14,15),(10,11,12,13)),((14,15),(12,13,18,19)),((14,15),(10,11,18,19)),((18,19),(14,15,16,17)),((18,19),(14,15,22,23)),((18,19),(16,17,22,23)),((10,14),(7,11,12,18)),((14,18),(10,12,16,23)),((18,23),(14,16,25,27)),((9,10),(5,7,11)),((9,10),(5,7,14)),((9,10),(5,11,12,14)),((12,14),(9,10,16,18))]
 METALS=('Sc','Ti','V','Cr','Mn','Fe','Co','Ni','Cu','Zn')
 
-def reference(nx=1,ny=1,representation='rectangular',height=20.):
+def reference(nx=1,ny=1,representation='rectangular',height=20.,reference_kind='historical'):
     if not isinstance(nx,int) or not isinstance(ny,int) or min(nx,ny)<1 or not np.isfinite(height) or height<10:raise ValueError('Positive integer repeats and cell height >=10 Å required.')
-    x,L,labels,source=g.reference(); rect=np.diag([*L,height]); n=20 if representation=='rectangular' else 10
+    x,L,labels,source=g.reference(reference_kind); rect=np.diag([*L,height]); n=20 if representation=='rectangular' else 10
     if nx*ny*n>320:raise ValueError('Maximum 320 parent sites.')
     if representation=='primitive':
         # a=(A+B)/2, b=(-A+B)/2; determinant +1/2, obtuse angle
@@ -46,8 +47,8 @@ def bonds(p,cell,cutoff=1.75):
         for i,j in np.argwhere((r>.1)&(r<cutoff)):out.append((int(i),int(j),a,b,float(r[i,j])))
     return out
 
-def rectangular_parent(nx,ny,height=20.):
-    p,cell,labels,source=reference(nx,ny,'rectangular',height);L=np.diag(cell)[:2];x=p[:,:2]/L
+def rectangular_parent(nx,ny,height=20.,reference_kind='historical'):
+    p,cell,labels,source=reference(nx,ny,'rectangular',height,reference_kind);L=np.diag(cell)[:2];x=p[:,:2]/L
     g.qc(x,L);g.ring_qc(x,L);ops=g.operations(x,L,.06)
     d=np.linalg.norm(g.mic(p[:,None,:2]-p[None,:,:2],L),axis=-1);adj=(d>.1)&(d<1.75)
     if any(not np.array_equal(adj,adj[np.ix_(q,q)]) for q in ops):raise ValueError('Symmetry does not preserve parent adjacency.')
@@ -55,8 +56,8 @@ def rectangular_parent(nx,ny,height=20.):
 
 def config(v,n=()):return tuple(sorted([('V',int(i)) for i in v]+[('N',int(i)) for i in n]))
 
-def catalog(nx,ny,mode='N4',height=20.):
-    p,c,l,src,ops,adj,d=rectangular_parent(nx,ny,height);n=len(p)
+def catalog(nx,ny,mode='N4',height=20.,reference_kind='historical'):
+    p,c,l,src,ops,adj,d=rectangular_parent(nx,ny,height,reference_kind);n=len(p)
     if mode=='single':candidates={config([i]) for i in range(n)}
     elif mode in ('double','adjacent'):candidates={config([i,j]) for i,j in itertools.combinations(range(n),2) if mode=='double' or adj[i,j]}
     elif mode=='N4':
@@ -90,11 +91,11 @@ def make_model(parent,cfg=(),metals=None):
         if not np.allclose(c,np.diag(np.diag(c))) or any(sum(.1<d[i,j]<1.75 for j in ns)!=2 for i in v):raise ValueError('Metal placement requires two distinct N neighbors at each vacant site.')
     keep=[i for i in range(len(p)) if i not in v];sy=['N' if i in ns else 'C' for i in keep];coords=p[keep].copy();ids=keep.copy()
     if metals is not None:sy+=list(metals);coords=np.vstack((coords,p[v]));ids+=v
-    meta={'software':'COLLUM 1.0','source':src,'reference_doi':g.DOI,'parent_site_index_base':1,'parent_hash_format':'little-endian float64 Cartesian parent positions then cell matrix, ordered','parent_sha256':hashlib.sha256(np.asarray(p,dtype='<f8').tobytes()+np.asarray(c,dtype='<f8').tobytes()).hexdigest(),'parent_site_labels':labels,'parent_site_ids_1based':[i+1 for i in ids],'vacancy_ids_1based':[i+1 for i in v],'nitrogen_ids_1based':[i+1 for i in ns],'metal_assignment':dict(zip([str(i+1) for i in v],metals)) if metals else None,'status':'GEOMETRY_ONLY_UNRELAXED','note':'No relaxation, bond-order inference, energetic ranking or stability prediction. Metals at former carbon coordinates, not optimized positions.'}
+    meta={**provenance(GRAPHSENE_ENGINE),'source':src,'reference_doi':g.DOI,'parent_site_index_base':1,'parent_hash_format':'little-endian float64 Cartesian parent positions then cell matrix, ordered','parent_sha256':hashlib.sha256(np.asarray(p,dtype='<f8').tobytes()+np.asarray(c,dtype='<f8').tobytes()).hexdigest(),'parent_site_labels':labels,'parent_site_ids_1based':[i+1 for i in ids],'vacancy_ids_1based':[i+1 for i in v],'nitrogen_ids_1based':[i+1 for i in ns],'metal_assignment':dict(zip([str(i+1) for i in v],metals)) if metals else None,'status':'GEOMETRY_ONLY_UNRELAXED','note':'No relaxation, bond-order inference, energetic ranking or stability prediction. Metals at former carbon coordinates, not optimized positions.'}
     return sy,coords,c,meta
 
-def literature_audit():
-    p,c,l,src,ops,adj,d=rectangular_parent(2,2);parent=(p,c,l,src);_,rows,_=catalog(2,2,'N4');keys={cfg:m for cfg,m in rows};out=[]
+def literature_audit(reference_kind='historical'):
+    p,c,l,src,ops,adj,d=rectangular_parent(2,2,reference_kind=reference_kind);parent=(p,c,l,src);_,rows,_=catalog(2,2,'N4',reference_kind=reference_kind);keys={cfg:m for cfg,m in rows};out=[]
     for k,(v,n) in enumerate(LITERATURE,1):
         cfg=config(v,n);key=min(g.orbit(cfg,ops));counts=[sum(adj[i,j] for j in n) for i in v]
         out.append({'figure_S1b_model':k,'vacancies_1based':[i+1 for i in v],'N_sites_1based':[i+1 for i in n],'visible_N_count':len(n),'N_neighbors_per_vacancy':list(map(int,counts)),'vacancy_distance_A':float(d[v[0],v[1]]),'orbit_multiplicity':len(g.orbit(cfg,ops)),'N4_catalog_match':key in keys,'status':'figure-derived topological match; not author coordinates' if len(n)==4 and key in keys else 'ambiguous stoichiometry: 3 visible distinct N; excluded from N4 claims'})

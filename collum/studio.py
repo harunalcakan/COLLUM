@@ -1,4 +1,4 @@
-"""COLLUM 1.0-rc7: geometry-first desktop workbench."""
+"""COLLUM: geometry-first desktop workbench."""
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, font, simpledialog
 from pathlib import Path
@@ -8,6 +8,7 @@ import numpy as np
 import vtk
 from vtk.util.numpy_support import vtk_to_numpy
 from PIL import Image, ImageTk
+from version_info import APP_VERSION, provenance, GENERAL_ENGINE
 import grs_builder as g
 import material_library as ml
 import release_tools as rt
@@ -84,7 +85,7 @@ class Studio:
         if self.pending:self.root.after_cancel(self.pending);self.pending=None
         for w in self.root.winfo_children():w.destroy()
         self.palette();r=self.root
-        header=ttk.Frame(r,padding=(12,4));header.pack(fill='x');ttk.Label(header,text='COLLUM',style='Brand.TLabel').pack(side='left');ttk.Label(header,text='v1.0',style='Status.TLabel').pack(side='left',padx=8)
+        header=ttk.Frame(r,padding=(12,4));header.pack(fill='x');ttk.Label(header,text='COLLUM',style='Brand.TLabel').pack(side='left');ttk.Label(header,text=f'v{APP_VERSION}',style='Status.TLabel').pack(side='left',padx=8)
         self.btn(header,'Aç','Open',self.open_project).pack(side='right',padx=2);self.btn(header,'Kaydet','Save',self.save_project).pack(side='right',padx=2);b=self.btn(header,'Farklı kaydet','Save as',lambda:self.save_project(save_as=True));b.pack(side='right',padx=2);self.btn(header,'EN','TR',self.switch_lang).pack(side='right');self.btn(header,'Açık' if self.dark else 'Koyu','Light' if self.dark else 'Dark',self.switch_theme).pack(side='right',padx=2)
         self.project_hint=ttk.Label(header,text='',width=16,style='Status.TLabel');self.project_hint.pack(side='left',padx=5)
         nav=ttk.Frame(r,padding=(12,0));nav.pack(fill='x')
@@ -368,7 +369,7 @@ class Studio:
         if old_camera is not None:
             self.scene.ren.GetActiveCamera().DeepCopy(old_camera);self.scene.ren.ResetCameraClippingRange()
         else:self.scene.ren.GetActiveCamera().Zoom(1.12)
-        self.make_legend(sy);self.make_symbols(sy,p);self.selected=[];self.measure.set('');counts='  '.join(f'{e}: {k}' for e,k in sorted(Counter(sy).items()));self.details.set(f'{self.material} | {len(sy)} '+self.t('atom','atoms')+f'  |  {counts}  |  {L[0]:.2f} × {L[1]:.2f} × {L[2]:.2f} Å');s=''
+        self.make_legend(sy);self.make_symbols(sy,p);self.selected=[];self.measure.set('');counts='  '.join(f'{e}: {k}' for e,k in sorted(Counter(sy).items()));self.details.set(f'{self.material} | {len(sy)} '+self.t('atom','atoms')+f'  |  {counts}  |  {L[0]:.2f} × {L[1]:.2f} × {L[2]:.2f} Å');s=self.t('Başlangıç geometrisi • Enerji ve kararlılık doğrulanmadı.','Starting geometry • Energy and stability not validated.')
         if self.pose:
             q=self.pose[1];s+=f"  |  "+self.t('Yüzey / görüntü mesafesi: ','Surface / image distance: ')+f"{q['minimum_surface_distance_A']:.2f} / {q['minimum_molecule_image_distance_A']:.2f} Å  |  "+(self.t('Etkin molekül: tarama geçti','Active molecule: screen passed') if q['screen_pass'] else self.t('Geometrik uyarı — yerleşimi kontrol edin','Geometry warning — review placement'))
         self.scene_qc=rt.scene_quality(self.editor.p,self.editor.cell,[pose[0] for _,pose in self.molecules()]);s+=self.t(f' | Molekül: {len(self.molecules())}',f' | Molecules: {len(self.molecules())}') if self.molecules() else '';
@@ -408,7 +409,7 @@ class Studio:
         if self.defect_qc is not None and not self.defect_qc['screen_pass'] and not messagebox.askyesno(self.t('Kusur geometrisi uyarısı','Defect geometry warning'),self.t('Kusur bağlantı kontrolü geçmedi veya değerlendirilemedi. Uyarılı geometriyi yine de kaydet?','Defect screen failed or is unavailable. Export flagged geometry anyway?'),parent=self.root):return
         formats=[k for k,v in self.output.items() if v.get()];gauss='gaussian' in formats
         if not formats:raise ValueError(self.t('En az bir format seçin.','Select at least one format.'))
-        sy,r,c=self.active();meta={'material':self.material,'reference_doi':ml.MATERIALS[self.material]['doi'],'reference':self.editor.source,'edits':self.editor.log,'original_indices':self.editor.ids,'catalog_index':self.idx,'catalog_configuration':self.models[self.idx][0],'surface_atom_count':len(self.editor.sy),'reference_ring_counts':self.rings,'molecule_source':self.mol[2] if self.pose else None,'placement':{'centroid_A':self.pose[2][:3],'rotation_xyz_deg':self.pose[2][3:],'quality':self.pose[1]} if self.pose else None}
+        sy,r,c=self.active();meta={**provenance(GENERAL_ENGINE),'material':self.material,'reference_doi':ml.MATERIALS[self.material]['doi'],'reference':self.editor.source,'edits':self.editor.log,'original_indices':self.editor.ids,'catalog_index':self.idx,'catalog_configuration':self.models[self.idx][0],'surface_atom_count':len(self.editor.sy),'reference_ring_counts':self.rings,'molecule_source':self.mol[2] if self.pose else None,'placement':{'centroid_A':self.pose[2][:3],'rotation_xyz_deg':self.pose[2][3:],'quality':self.pose[1]} if self.pose else None}
         if any(e.get('operation')=='defect_porosity' for e in self.editor.log):
             meta['defect_history']=[e for e in self.editor.log if e.get('operation')=='defect_porosity']
             meta['removed_fraction_from_reference']=1-len(self.editor.sy)/len(self.base[0])
@@ -545,7 +546,7 @@ class Studio:
     def mark_saved(self):self.saved_signature=self.signature();self.update_document_status()
     def update_document_status(self,*_):
         if not self.editor or self._initializing or not self.scene:return
-        self.update_material_label();name=self.project_path.name if self.project_path else '';dirty=bool(name) and self.dirty();self.root.title('COLLUM'+(f' — {name}' if name else '')+(' *' if dirty else ''))
+        self.update_material_label();name=self.project_path.name if self.project_path else '';dirty=self.dirty();self.root.title('COLLUM'+(f' — {name}' if name else '')+(' *' if dirty else ''))
         if hasattr(self,'project_hint') and self.project_hint.winfo_exists():self.project_hint.configure(text=('* ' if dirty else '')+name[:21])
     def save_project(self,save_as=False):
         if self.pose_pending():raise ValueError(self.t('Önce yerleşimi uygulayın.','Apply placement before saving the project.'))
@@ -686,24 +687,9 @@ class Studio:
     def cycle_mode(self):
         self.mode={'b':'w','w':'v','v':'l','l':'p','p':'b'}[self.mode];self.scene.set_mode(self.mode);self.schedule()
     def png(self):
-        if not self.scene:return
-        w=tk.Toplevel(self.root);w.title(self.t('Bilimsel görsel','Scientific figure'));w.transient(self.root);w.configure(bg=self.bg);w.resizable(False,False)
-        p=ttk.Frame(w,style='Card.TFrame',padding=18);p.pack(fill='both',expand=True)
-        self.label(p,'Yayın görseli','Publication figure','Title.TLabel').pack(anchor='w',pady=(0,8))
-        width=tk.StringVar(value='2400');bg=tk.BooleanVar(value=True);transparent=tk.BooleanVar(value=False);size=tk.StringVar(value='1.0');cell=tk.BooleanVar(value=False);fmt=tk.StringVar(value='PNG');ghost=tk.BooleanVar(value=False)
-        f=self.row(p);self.label(f,'Genişlik (piksel)','Width (pixels)').pack(side='left');ttk.Combobox(f,textvariable=width,values=('1800','2400','3600'),state='readonly',width=9).pack(side='right')
-        f=self.row(p);self.label(f,'Dosya biçimi','File format').pack(side='left');ttk.Combobox(f,textvariable=fmt,values=('PNG','TIFF'),state='readonly',width=9).pack(side='right')
-        f=self.row(p);self.label(f,'Etiketler','Labels').pack(side='left');labelbox=ttk.Combobox(f,state='readonly',width=15,values=(self.t('Kapalı','Off'),self.t('Heteroatomlar','Heteroatoms'),self.t('Tüm atomlar','All atoms')));labelbox.current(('none','key','all').index(self.label_mode));labelbox.pack(side='right')
-        ttk.Checkbutton(p,text=self.t('Beyaz arka plan','White background'),variable=bg).pack(anchor='w',pady=4);ttk.Checkbutton(p,text=self.t('Şeffaf arka plan (PNG)','Transparent background (PNG)'),variable=transparent).pack(anchor='w',pady=4);f=self.row(p);self.label(f,'Atom ve bağ boyutu','Atom & bond scale').pack(side='left');ttk.Combobox(f,textvariable=size,values=('0.75','1.0','1.25','1.5'),state='readonly',width=8).pack(side='right');ttk.Checkbutton(p,text=self.t('Hücre sınırlarını göster','Show cell boundaries'),variable=cell).pack(anchor='w',pady=4)
-        ttk.Checkbutton(p,text=self.t('Periyodik komşuları göster','Show periodic neighbors'),variable=ghost).pack(anchor='w',pady=4)
-        self.label(p,'Açı ve gösterim korunur; yapı görsele sığdırılır. Seçim işaretleri kaydedilmez. 600 dpi; PNG veya TIFF.','Keeps view angle and representation; fits structure to figure. No selection marks. 600 dpi; PNG or TIFF.','Muted.TLabel',wraplength=325).pack(anchor='w',pady=8)
-        def save():
-            ext='.png' if fmt.get()=='PNG' else '.tiff'
-            path=filedialog.asksaveasfilename(parent=w,initialdir=self.io_dir,initialfile=self.material.lower()+ext,defaultextension=ext,filetypes=[(fmt.get(),'*'+ext)]);
-            if not path:return
-            if Path(path).suffix.lower() not in ('.png','.tif','.tiff'):raise ValueError('PNG or TIFF required.')
-            self.save_figure(path,int(width.get()),bg.get(),cell.get(),labels=('none','key','all')[labelbox.current()],ghosts=ghost.get(),transparent=transparent.get(),scale=float(size.get()));self.io_dir=str(Path(path).parent);w.destroy()
-        self.btn(p,'Görseli kaydet…','Save figure…',save,True).pack(fill='x');w.grab_set()
+        if self.scene:
+            from figure_studio import open_figure_studio
+            return open_figure_studio(self)
     def save_figure(self,p,width=2400,white=True,cell=False,labels=None,ghosts=False,transparent=False,scale=1.):
         edges=None
         if cell and self.full_cell.get():

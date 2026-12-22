@@ -9,8 +9,9 @@ import zipfile
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--out',required=True);args=p.parse_args();out=Path(args.out);out.mkdir(parents=True,exist_ok=True)
-    root=tk.Tk();a=Studio(root);root.geometry('1240x800');root.update()
+    root=tk.Tk();a=Studio(root,load_default=False);root.geometry('1240x800');root.update()
     try:
+        assert a.editor is None and a.lang=='en'
         a.material_choice.set('Graphsene');a.nx.set('2');a.ny.set('3');a.family.set('BN');a.generate();root.update()
         assert len(a.models)==301 and len(a.editor.sy)==120 and 'COLLUM' in root.title()
         a.selected=[0];a.edit('N');a.undo();root.update()
@@ -29,7 +30,10 @@ def main():
         gc['tree'].selection_set('13');assert gc['current']()[1]['literature']['N4_catalog_match']
         gc['representation'].set('primitive');gc['nx'].set('1');gc['ny'].set('1');gc['mode'].set('pristine');gc['generate']();root.update();assert len(gc['current']()[0][0])==10
         w.destroy()
-        report={'status':'PASS','platform':platform.platform(),'python':sys.version,'tk':root.tk.call('info','patchlevel'),'window_system':root.tk.call('tk','windowingsystem'),'graphsene_rc7_workflow':'PASS','catalog_members':301,'surface_sites':120,'scope':'automated graphical smoke, not independent human usability'}
+        a.navigate(0);a.generate();root.update()
+        from figure_studio_smoke import run
+        figure_report=run(a,root,out)
+        report={'status':'PASS','figure_studio':figure_report,'platform':platform.platform(),'python':sys.version,'tk':root.tk.call('info','patchlevel'),'window_system':root.tk.call('tk','windowingsystem'),'graphsene_rc7_workflow':'PASS','catalog_members':301,'surface_sites':120,'scope':'automated graphical smoke, not independent human usability'}
         (out/'native_smoke.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
     finally:a.close(force=True)
 if __name__=='__main__':main()
