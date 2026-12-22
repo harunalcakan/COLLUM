@@ -5,7 +5,7 @@ No timing superiority claim is made. Test small cells first.
 """
 import argparse,csv,itertools,json,platform,sys,time,traceback,importlib.metadata as im
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'collum'))
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 import grs_builder as g,material_library as ml

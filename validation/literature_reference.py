@@ -6,7 +6,7 @@ embeddings of the published symmetry (normal reflection duplicates removed).
 """
 import argparse,csv,itertools,json,sys
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'collum'))
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 import gemmi

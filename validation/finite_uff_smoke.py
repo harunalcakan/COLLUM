@@ -3,7 +3,7 @@ No periodic calculation or DFT; UFF is not a validated carbon-allotrope energy m
 """
 import argparse,hashlib,json,sys
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'collum'))
 import numpy as np
 from rdkit import Chem,rdBase
 from rdkit.Chem import rdDetermineBonds,AllChem,rdMolDescriptors
