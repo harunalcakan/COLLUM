@@ -1,4 +1,4 @@
-name: Cross-platform regression and graphical smoke
+name: Linux regression and graphical smoke
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, windows-latest]
+        os: [ubuntu-22.04]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     steps:
@@ -29,17 +29,6 @@ jobs:
         run: |
           python validation/graphsene_independent.py --out native_evidence/grs_independent --require-spglib
           python validation/graphsene_export_audit.py --out native_evidence/grs_export
-      - name: Prepare Windows CI software OpenGL
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: ./.github/scripts/install-windows-osmesa.ps1
-      - name: Verify Windows software OpenGL rendering
-        timeout-minutes: 3
-        if: runner.os == 'Windows'
-        run: python -c "import vtk; w=vtk.vtkRenderWindow(); assert w.GetClassName()=='vtkOSOpenGLRenderWindow',w.GetClassName(); w.SetOffScreenRendering(1); w.SetSize(48,48); r=vtk.vtkRenderer(); w.AddRenderer(r); w.Render(); assert w.SupportsOpenGL(); print(w.GetClassName()); w.Finalize()"
-      - name: Native graphical smoke (Windows)
-        if: ${{ !cancelled() && runner.os != 'Linux' }}
-        run: python validation/native_smoke.py --out native_evidence
       - name: Native graphical smoke (Linux)
         if: ${{ !cancelled() && runner.os == 'Linux' }}
         run: xvfb-run -a -s '-screen 0 1600x1000x24' python validation/native_smoke.py --out native_evidence

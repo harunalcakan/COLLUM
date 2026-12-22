@@ -6,8 +6,8 @@ build-backend = "hatchling.build"
 name = "collum"
 version = "1.0.0rc7"
 description = "Carbon-Oriented Lattice Library for User-Driven Modeling"
-readme = "README.md"
-requires-python = ">=3.10,<3.14"
+readme = "PYPI.md"
+requires-python = ">=3.10,<3.15"
 license-files = []
 authors = [
   { name = "Harun Nalçakan" },
@@ -16,7 +16,10 @@ authors = [
 ]
 # Blocks PyPI upload until the license is approved. Then delete this line
 # and add:  license = "MIT"   (or whichever license the authors choose)
-classifiers = ["Private :: Do Not Upload"]
+classifiers = [
+  "Private :: Do Not Upload",
+  "Operating System :: POSIX :: Linux",
+]
 dependencies = [
   "numpy>=1.24",
   "scipy>=1.10",
@@ -31,7 +34,7 @@ dependencies = [
 collum = "collum_app.cli:main"
 
 [tool.hatch.build.targets.sdist]
-only-include = ["collum_app", "README.md", "defect_dialog.py", "defect_tools.py", "export_tools.py", "figure_tools.py", "graphsene_dialog.py", "graphsene_workflow.py", "grs_builder.py", "material_library.py", "molecule_io.py", "periodic_table.py", "project_tools.py", "release_tools.py", "structure_tools.py", "studio.py", "studio_extensions.py", "symmetry_validation.py", "ui_theme.py", "viewer_tools.py", "vtk_viewer.py", "examples/5_fluorouracil.xyz", "validation/native_smoke.py"]
+only-include = ["collum_app", "PYPI.md", "defect_dialog.py", "defect_tools.py", "export_tools.py", "figure_tools.py", "graphsene_dialog.py", "graphsene_workflow.py", "grs_builder.py", "material_library.py", "molecule_io.py", "periodic_table.py", "project_tools.py", "release_tools.py", "structure_tools.py", "studio.py", "studio_extensions.py", "symmetry_validation.py", "ui_theme.py", "viewer_tools.py", "vtk_viewer.py", "examples/5_fluorouracil.xyz", "validation/native_smoke.py"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["collum_app"]

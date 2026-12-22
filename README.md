@@ -8,20 +8,15 @@ A geometry-preparation desktop application for graphene, graphsene, biphenylene 
 
 ## Installation and launch
 
-Supported: Windows 10/11 (x64) and Ubuntu on WSL2 (WSLg).
-
-**Windows:** run `COLLUM-<version>-Windows-x64-Setup.exe`; Python is not required. The installer is not code-signed, so Windows SmartScreen may show a warning.
-
-**WSL / Ubuntu:** install the system libraries and pipx once, then install the wheel:
+Supported: Linux and WSL2 (WSLg) with Python 3.10 or newer.
 
 ```bash
-sudo apt update && sudo apt install -y pipx python3-tk python3-venv libgl1 fonts-dejavu-core
-pipx install ./collum-1.0.0rc7-py3-none-any.whl
-pipx ensurepath   # then open a new terminal
+sudo apt update && sudo apt install -y pipx python3-tk libgl1 fonts-dejavu-core
+pipx install collum        # or, inside a virtual environment: pip install collum
 collum
 ```
 
-Developers can still run from source with the `setup_*` and `start_*` scripts. See `README_history_rc6.md` for detailed usage and controls. Native Windows x64 and Ubuntu 22.04 WSL2 source and packaged GUI smoke tests passed on 5 December 2026. Do not treat a CI run as human usability evidence.
+The package name `collum` works once the release is on PyPI. Developers can run from source with `setup_linux.sh`/`start_linux.sh` or `setup_wsl.sh`/`start_wsl.sh`.
 
 ## Validation
 
