@@ -1,6 +1,6 @@
 > **PRIVATE STAGING — not an approved public release.** Start with [PRIVATE_STAGING_README.md](PRIVATE_STAGING_README.md).
 
-# COLLUM 1.0-rc7 — private submission candidate
+# COLLUM 1.0 — private submission candidate
 
 **Carbon-Oriented Lattice Library for User-Driven Modeling**
 

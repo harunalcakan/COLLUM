@@ -38,5 +38,5 @@ def main():
     from studio import Studio
 
     root = tk.Tk()
-    Studio(root)
+    Studio(root, load_default=False)
     root.mainloop()

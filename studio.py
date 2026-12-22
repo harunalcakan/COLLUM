@@ -28,13 +28,13 @@ from studio_extensions import default_directory, resize_height, cap_edges, from_
 
 # Explicit paired strings; no automatic translation or escaped unicode.
 class Studio:
-    def __init__(self,root):
-        self.root=root; self.lang='tr'; self.dark=True; self.page=0;self.material='Graphsene';self.ref=ml.reference(self.material);self.material_choice=tk.StringVar(value=self.material);self.editor=None;self.mol=None;self.pose=None;self.extras=[];self.models=[];self.idx=0;self.selected=[];self.pending=None;self.scene=None;self.photo=None;self.drag=None
+    def __init__(self,root,load_default=True):
+        self.root=root; self.lang='en'; self.dark=True; self.page=0;self.material='Graphsene';self.ref=ml.reference(self.material);self.material_choice=tk.StringVar(value=self.material);self.editor=None;self.mol=None;self.pose=None;self.extras=[];self.models=[];self.idx=0;self.selected=[];self.pending=None;self.scene=None;self.photo=None;self.drag=None
         self.nx=tk.StringVar(value='2');self.ny=tk.StringVar(value='3');self.z=tk.StringVar(value='20');self.family=tk.StringVar(value='pristine');self.element=tk.StringVar(value='B');self.coords=[tk.StringVar(value='0') for _ in range(6)];self.output={k:tk.BooleanVar(value=k in ('xyz','cif','vasp')) for k in ('xyz','cif','vasp','qe','gaussian','pdb')};self.charge=tk.StringVar(value='0');self.mult=tk.StringVar(value='1');self.status=tk.StringVar();self.details=tk.StringVar();self.measure=tk.StringVar();self.mode='b';self.label_mode="none";self.full_cell=tk.BooleanVar(value=False);self.ghosts=tk.BooleanVar(value=True);self.cap=tk.BooleanVar(value=True);self.io_dir=default_directory();self.fetch_queue=queue.Queue();self.fetch_busy=False
         self.project_path=None;self.disk_signature=None;self.saved_signature=None;self.panel_hidden=False;self.panel_width=350;self.pointer_mode='rotate';self.section_states={};self._tip=None;self._tip_job=None;self._initializing=True
-        root.title('COLLUM | 1.0-rc7');root.geometry('1240x800');root.minsize(1000,620)
+        root.title('COLLUM');root.geometry('1240x800');root.minsize(1000,620)
         self.win=vtk.vtkRenderWindow();self.win.SetOffScreenRendering(1);self.win.SetMultiSamples(4)
-        self.undo_stack=[];self.redo_stack=[];self.drag_group=None;self.drag_delta=None;self.move_mode="view";self.selection_mode="rect";self.selection_path=[];self.grid_mode="off";self.grid_actors=[];self.frame_image=None;self.preview_window=None;self.build_ui();self.generate();self._initializing=False;self.mark_saved();self.bind_shortcuts();root.protocol('WM_DELETE_WINDOW',lambda:self.guard(self.close));
+        self.undo_stack=[];self.redo_stack=[];self.drag_group=None;self.drag_delta=None;self.move_mode="view";self.selection_mode="rect";self.selection_path=[];self.grid_mode="off";self.grid_actors=[];self.frame_image=None;self.preview_window=None;self.build_ui();load_default and self.generate();self._initializing=False;self.mark_saved();self.bind_shortcuts();root.protocol('WM_DELETE_WINDOW',lambda:self.guard(self.close));
         self.measure.trace_add('write',self.update_measure_layout)
         for v in (self.material_choice,self.nx,self.ny,self.z,self.family,*self.coords,*self.output.values(),self.charge,self.mult,self.cap):v.trace_add('write',self.update_document_status)
     def t(self,tr,en):return tr if self.lang=='tr' else en
@@ -57,12 +57,14 @@ class Studio:
         s.map('Accent.TButton',background=[('active',self.accent),('pressed',self.accent)],foreground=[('active',ink)])
         s.configure('Treeview',rowheight=max(28,font.nametofont('TkDefaultFont').metrics('linespace')+9));s.map('Treeview',background=[('selected',selection)],foreground=[('selected',self.fg)])
         s.configure('Vertical.TScrollbar',background=self.line,troughcolor=self.card,arrowsize=12,borderwidth=0)
-        s.configure('TMenubutton',padding=(5,3),background=self.card,foreground=self.fg)
+        s.configure('TMenubutton',padding=(5,3),background=self.card,foreground=self.fg);s.map('TMenubutton',background=[('disabled',self.card)],foreground=[('disabled',self.muted)])
         for pattern,val in {'*Menu.background':self.card,'*Menu.foreground':self.fg,'*Menu.activeBackground':hover,'*Menu.activeForeground':self.fg,'*TCombobox*Listbox.font':'TkDefaultFont','*TCombobox*Listbox.background':field,'*TCombobox*Listbox.foreground':self.fg,'*TCombobox*Listbox.selectBackground':selection,'*TCombobox*Listbox.selectForeground':self.fg}.items():self.root.option_add(pattern,val)
     def btn(self,parent,tr,en,cmd,primary=False):return ttk.Button(parent,text=self.t(tr,en),command=lambda:self.guard(cmd),style='Accent.TButton' if primary else 'TButton',width=0)
     def guard(self,cmd):
         try:cmd()
-        except Exception as e:messagebox.showerror(self.t('İşlem tamamlanamadı','Action failed'),self.t('Girdileri ve dosyayı kontrol edin. Teknik ayrıntı:\n','Check inputs and file. Technical detail:\n')+str(e),parent=self.root)
+        except Exception as e:
+            if self.editor is None and isinstance(e,(AttributeError,TypeError)):messagebox.showinfo('COLLUM',self.t('Önce bir yapı oluşturun.','Generate a structure first.'),parent=self.root)
+            else:messagebox.showerror(self.t('İşlem tamamlanamadı','Action failed'),self.t('Girdileri ve dosyayı kontrol edin. Teknik ayrıntı:\n','Check inputs and file. Technical detail:\n')+str(e),parent=self.root)
     def label(self,parent,tr,en,style='Card.TLabel',**kw):return ttk.Label(parent,text=self.t(tr,en),style=style,**kw)
     def tip(self,widget,tr,en):
         def hide(e=None):
@@ -82,7 +84,7 @@ class Studio:
         if self.pending:self.root.after_cancel(self.pending);self.pending=None
         for w in self.root.winfo_children():w.destroy()
         self.palette();r=self.root
-        header=ttk.Frame(r,padding=(12,4));header.pack(fill='x');ttk.Label(header,text='COLLUM',style='Brand.TLabel').pack(side='left');ttk.Label(header,text='v1.0-rc7',style='Status.TLabel').pack(side='left',padx=8)
+        header=ttk.Frame(r,padding=(12,4));header.pack(fill='x');ttk.Label(header,text='COLLUM',style='Brand.TLabel').pack(side='left');ttk.Label(header,text='v1.0',style='Status.TLabel').pack(side='left',padx=8)
         self.btn(header,'Aç','Open',self.open_project).pack(side='right',padx=2);self.btn(header,'Kaydet','Save',self.save_project).pack(side='right',padx=2);b=self.btn(header,'Farklı kaydet','Save as',lambda:self.save_project(save_as=True));b.pack(side='right',padx=2);self.btn(header,'EN','TR',self.switch_lang).pack(side='right');self.btn(header,'Açık' if self.dark else 'Koyu','Light' if self.dark else 'Dark',self.switch_theme).pack(side='right',padx=2)
         self.project_hint=ttk.Label(header,text='',width=16,style='Status.TLabel');self.project_hint.pack(side='left',padx=5)
         nav=ttk.Frame(r,padding=(12,0));nav.pack(fill='x')
@@ -110,9 +112,22 @@ class Studio:
         foot=ttk.Frame(right,style='Card.TFrame');foot.pack(side='bottom',fill='x');self.measure_label=ttk.Label(foot,textvariable=self.measure,style='Card.TLabel',wraplength=600,font=(self.family_font,10));self.details_label=ttk.Label(foot,textvariable=self.details,style='Muted.TLabel',wraplength=600);self.details_label.pack(fill='x');self.update_measure_layout();foot.bind('<Configure>',lambda e:[w.configure(wraplength=max(100,e.width-4)) for w in (self.measure_label,self.details_label)])
         viewport=tk.Frame(right,bg=self.bg,width=1,height=1);viewport.pack(fill='both',expand=True);viewport.pack_propagate(False);self.canvas=tk.Label(viewport,bg=self.bg,bd=0);self.canvas.place(x=0,y=0,relwidth=1,relheight=1);self.canvas.bind('<Configure>',lambda e:self.schedule());self.canvas.bind('<ButtonPress-1>',self.left_press);self.canvas.bind('<B1-Motion>',self.left_move);self.canvas.bind('<ButtonRelease-1>',self.left_release);self.canvas.bind('<ButtonPress-3>',self.right_press);self.canvas.bind('<B3-Motion>',self.right_drag);self.canvas.bind('<ButtonRelease-3>',self.right_release);self.canvas.bind('<ButtonPress-2>',self.pan_start);self.canvas.bind('<B2-Motion>',self.pan_move);self.canvas.bind('<ButtonRelease-2>',self.pan_end);self.canvas.bind('<MouseWheel>',lambda e:self.zoom(1.12 if e.delta>0 else 1/1.12));self.canvas.bind('<Button-4>',lambda e:self.zoom(1.12));self.canvas.bind('<Button-5>',lambda e:self.zoom(1/1.12));
         self.panel();self.refresh();self.update_document_status()
+        if self.editor is None:self.lock_empty(header,nav,right)
         if self.scene and selection and all(0<=i<len(self.scene.sy) for i in selection):self.set_area(selection);self.measure.set(measurement)
         if self.panel_hidden:leftwrap.pack_forget();self.sash.pack_forget()
+    def lock_empty(self,header,nav,right):
+        """No structure yet: show a hint and disable controls that need one."""
+        self.canvas.configure(text=self.t('Boş çalışma alanı\nSoldan bir malzeme seçip “Model oluştur”a basın.','Empty workspace\nChoose a material on the left and click Generate.'),fg=self.muted,font=(self.family_font,13))
+        for seq in self.canvas.bind():
+            if seq!='<Configure>':self.canvas.unbind(seq)
+        locked=list(nav.winfo_children())[1:]+[w for w in header.winfo_children() if isinstance(w,ttk.Button) and w.cget('text') in ('Kaydet','Save','Farklı kaydet','Save as')]
+        def walk(w):
+            for child in w.winfo_children():locked.append(child);walk(child)
+        walk(right)
+        for w in locked:
+            if isinstance(w,(ttk.Button,ttk.Combobox,ttk.Menubutton)) and str(w.cget('text') if not isinstance(w,ttk.Combobox) else '')!='Panel':w.state(['disabled'])
     def update_measure_layout(self,*_):
+
         if not hasattr(self,'measure_label') or not self.measure_label.winfo_exists():return
         if self.measure.get():self.measure_label.pack(fill='x',before=self.details_label)
         else:self.measure_label.pack_forget()
@@ -147,7 +162,8 @@ class Studio:
         def shortcut(cmd,editing=False):
             def invoke(e):
                 if editing and isinstance(self.root.focus_get(),(tk.Entry,ttk.Entry,ttk.Combobox,tk.Text,tk.Spinbox,ttk.Spinbox)):return
-                self.guard(cmd);return 'break'
+                if self.editor is not None or cmd in (self.open_project,self.show_help):self.guard(cmd)
+                return 'break'
             return invoke
         modifiers=['Control']+(['Command'] if self.root.tk.call('tk','windowingsystem')=='aqua' else [])
         for m in modifiers:
@@ -201,7 +217,7 @@ class Studio:
             self.gauss_panel=ttk.Frame(p,style='Card.TFrame');self.gauss_panel.pack(fill='x');gp=self.gauss_panel;self.field(gp,'Toplam yük (Gaussian)','Total charge (Gaussian)',self.charge);self.field(gp,'Spin çokluğu','Spin multiplicity',self.mult);ttk.Checkbutton(gp,text=self.t('Karbon kenarlarına H ekle','Cap carbon edges with H'),variable=self.cap).pack(anchor='w');self.btn(gp,'Sonlu kümeyi önizle','Preview finite cluster',self.preview_caps).pack(fill='x');self.label(gp,'Gaussian sonlu kümedir. H eklenmezse kesilen bağları kontrol edin.','Gaussian is a finite cluster. Review cut bonds if H caps are disabled.','Muted.TLabel',wraplength=315).pack(anchor='w',pady=7);self.export_hint=ttk.Label(self.left_footer,style='Muted.TLabel',wraplength=315);self.export_hint.pack(anchor='w');self.update_export_hint();self.btn(self.left_footer,'Dosyaları kaydet…','Export files…',self.export,True).pack(fill='x',pady=(4,0))
     def update_material_label(self):
         if self.page==0 and hasattr(self,'material_label') and self.material_label.winfo_exists():
-            m=ml.MATERIALS[self.material];pending=self.build_pending();self.material_label.configure(text=self.t('Etkin: ','Active: ')+f'{self.material} · {len(self.editor.sy) if self.editor else len(self.ref[0])} '+self.t('atom','atoms')+(self.t(' | Ayarlar bekliyor',' | Settings pending') if pending else ''))
+            m=ml.MATERIALS[self.material];pending=self.build_pending();self.material_label.configure(text=self.t('Henüz yapı yok','No structure yet') if self.editor is None else self.t('Etkin: ','Active: ')+f'{self.material} · {len(self.editor.sy) if self.editor else len(self.ref[0])} '+self.t('atom','atoms')+(self.t(' | Ayarlar bekliyor',' | Settings pending') if pending else ''))
     def material_info(self):
         name=self.material_choice.get();m=ml.MATERIALS[name];ref=self.ref if name==self.material else ml.reference(name)
         text=f'{name}\n'+self.t('Halka türleri: ','Ring sizes: ')+', '.join(map(str,m['rings']))+'\n'+self.t('Durum: ','Status: ')+(self.t('Deneysel olarak elde edilmiş malzeme','Experimentally realized material') if m['status']=='experimental' else self.t('Teorik olarak önerilmiş malzeme','Theoretically proposed material'))+'\n'+self.t('Geometri kaynağı: ','Geometry source: ')+ref[3]+'\nDOI: '+m['doi']+'\n'+self.t('Bu model enerji veya kararlılık açısından doğrulanmamıştır.','This model is not energy or stability validated.')
@@ -214,8 +230,9 @@ class Studio:
         nx,ny=int(self.nx.get()),int(self.ny.get());z=float(self.z.get())
         if not (1<=nx<=4 and 1<=ny<=4 and np.isfinite(z) and z>=10):raise ValueError('1–4 repeats; cell height ≥ 10 Å.')
         name=name_override or self.material_choice.get();ref=ref_override if ref_override is not None else (self.ref if name==self.material else ml.reference(name));family=self.family.get()
-        x,L,labels,source,qc,rings,models=ml.build_catalog(ref,name,nx,ny,family)
+        x,L,labels,source,qc,rings,models=ml.build_catalog(ref,name,nx,ny,family);was_empty=self.editor is None
         self.material=name;self.material_choice.set(name);self.ref=ref;self.qc=qc;self.rings=rings;self.catalog_family=family;self.base=(x,L,labels,z,source);self.models=models;self.idx=0;self.set_model(0);self.populate();self.update_material_label()
+        if was_empty and not self._initializing:self.build_ui()
     def apply_defect_plan(self,indices,record):
         # One undo step; validate against a temporary copy before any live mutation.
         import copy
@@ -351,10 +368,10 @@ class Studio:
         if old_camera is not None:
             self.scene.ren.GetActiveCamera().DeepCopy(old_camera);self.scene.ren.ResetCameraClippingRange()
         else:self.scene.ren.GetActiveCamera().Zoom(1.12)
-        self.make_legend(sy);self.make_symbols(sy,p);self.selected=[];self.measure.set('');counts='  '.join(f'{e}: {k}' for e,k in sorted(Counter(sy).items()));self.details.set(f'{self.material} | {len(sy)} '+self.t('atom','atoms')+f'  |  {counts}  |  {L[0]:.2f} × {L[1]:.2f} × {L[2]:.2f} Å');s=self.t('Başlangıç geometrisi • Enerji ve kararlılık doğrulanmadı.','Starting geometry • Energy and stability not validated.')
+        self.make_legend(sy);self.make_symbols(sy,p);self.selected=[];self.measure.set('');counts='  '.join(f'{e}: {k}' for e,k in sorted(Counter(sy).items()));self.details.set(f'{self.material} | {len(sy)} '+self.t('atom','atoms')+f'  |  {counts}  |  {L[0]:.2f} × {L[1]:.2f} × {L[2]:.2f} Å');s=''
         if self.pose:
             q=self.pose[1];s+=f"  |  "+self.t('Yüzey / görüntü mesafesi: ','Surface / image distance: ')+f"{q['minimum_surface_distance_A']:.2f} / {q['minimum_molecule_image_distance_A']:.2f} Å  |  "+(self.t('Etkin molekül: tarama geçti','Active molecule: screen passed') if q['screen_pass'] else self.t('Geometrik uyarı — yerleşimi kontrol edin','Geometry warning — review placement'))
-        self.scene_qc=rt.scene_quality(self.editor.p,self.editor.cell,[pose[0] for _,pose in self.molecules()]);s+=self.t(f' | Molekül: {len(self.molecules())}',f' | Molecules: {len(self.molecules())}');
+        self.scene_qc=rt.scene_quality(self.editor.p,self.editor.cell,[pose[0] for _,pose in self.molecules()]);s+=self.t(f' | Molekül: {len(self.molecules())}',f' | Molecules: {len(self.molecules())}') if self.molecules() else '';
         if not self.scene_qc['screen_pass']:s+=self.t(' | Geometrik uyarı',' | Geometry warning')
         self.defect_qc=None
         if len(self.editor.sy)<len(self.base[0]):
@@ -363,7 +380,7 @@ class Studio:
                 if not self.defect_qc['screen_pass']:s+=self.t(' | Kusur bağlantı uyarısı',' | Defect connectivity warning')
             except ValueError as exc:
                 self.defect_qc={'screen_pass':False,'not_evaluated':str(exc)};s+=self.t(' | Kusur kontrolü değerlendirilemedi',' | Defect screen unavailable')
-        self.status.set(s);self.update_grid();self.schedule();self.update_document_status()
+        self.status.set(s.lstrip(' |'));self.update_grid();self.schedule();self.update_document_status()
     def toggle_cell(self):
         self.refresh()
     def make_legend(self,sy):
@@ -528,7 +545,7 @@ class Studio:
     def mark_saved(self):self.saved_signature=self.signature();self.update_document_status()
     def update_document_status(self,*_):
         if not self.editor or self._initializing or not self.scene:return
-        self.update_material_label();name=self.project_path.name if self.project_path else self.t('Adsız','Untitled');dirty=self.dirty();self.root.title('COLLUM | 1.0-rc7 — '+name+(' *' if dirty else ''))
+        self.update_material_label();name=self.project_path.name if self.project_path else '';dirty=bool(name) and self.dirty();self.root.title('COLLUM'+(f' — {name}' if name else '')+(' *' if dirty else ''))
         if hasattr(self,'project_hint') and self.project_hint.winfo_exists():self.project_hint.configure(text=('* ' if dirty else '')+name[:21])
     def save_project(self,save_as=False):
         if self.pose_pending():raise ValueError(self.t('Önce yerleşimi uygulayın.','Apply placement before saving the project.'))
@@ -761,4 +778,4 @@ class Studio:
         self.win.Finalize();self.root.destroy();return True
 
 if __name__=='__main__':
-    root=tk.Tk();app=Studio(root);print('COLLUM typography:',app.font_info,flush=True);root.mainloop()
+    root=tk.Tk();app=Studio(root,load_default=False);print('COLLUM typography:',app.font_info,flush=True);root.mainloop()
