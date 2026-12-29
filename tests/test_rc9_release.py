@@ -11,7 +11,7 @@ def panel():
 
 class RC9Tests(unittest.TestCase):
     def test_identity(self):
-        self.assertEqual(APP_VERSION,"1.0.0")
+        self.assertEqual(APP_VERSION,"1.0.1")
         self.assertEqual(DISPLAY_LABEL,"COLLUM v1.0")
         self.assertEqual(provenance(GENERAL_ENGINE)["geometry_engine_version"],"1.0-rc6")
         import graphsene_workflow as gw

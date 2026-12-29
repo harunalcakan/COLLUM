@@ -7,7 +7,7 @@ COLLUM prepares atomistic starting geometries of Graphsene and other two-dimensi
 [![Tests](https://github.com/harunalcakan/COLLUM/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/harunalcakan/COLLUM/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Version:** 1.0.0 · [Releases](https://github.com/harunalcakan/COLLUM/releases) · [Report an issue](https://github.com/harunalcakan/COLLUM/issues)
+**Version:** 1.0.1 · [Releases](https://github.com/harunalcakan/COLLUM/releases) · [Report an issue](https://github.com/harunalcakan/COLLUM/issues)
 
 ![COLLUM v1.0 workspace showing a pristine 120-site Graphsene sheet](docs/collum-workspace.png)
 
@@ -33,7 +33,7 @@ COLLUM is a Python desktop application for Windows x64, Ubuntu 22.04/24.04 and W
 | Ubuntu / WSL2 | [Isolated installation with pipx](#ubuntu-and-wsl2) |
 | Manual source download | [GitHub source ZIP](https://github.com/harunalcakan/COLLUM/archive/refs/heads/main.zip) |
 
-A self-contained Windows executable has been tested in CI and by the developer. Public redistribution of bundled executables is pending a third-party dependency review. See [Releases](https://github.com/harunalcakan/COLLUM/releases) for published downloads. COLLUM is not currently distributed through PyPI.
+A self-contained Windows executable has been tested in CI and by the developer. Public redistribution of bundled executables is pending a third-party dependency review. See [Releases](https://github.com/harunalcakan/COLLUM/releases) for published downloads. PyPI distribution: https://pypi.org/project/collum/.
 
 ### Windows
 
