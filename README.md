@@ -18,7 +18,7 @@ COLLUM prepares atomistic starting geometries of Graphsene and other two-dimensi
 
 Target platforms: Ubuntu 22.04 and 24.04 (including WSL2 with WSLg). A graphical session is required. Native Windows x64 is tested with a separately packaged executable. Windows and WSL graphical operation has also been checked by the developer; performance may vary with hardware and graphics drivers. macOS is not supported. Use Python 3.10–3.12.
 
-**Version 1.0.0 is prepared for private evaluation.** Public distribution and its license are pending approval. When it is confirmed, users can install from the tagged release using pipx. For authorized evaluation of the current source:
+**COLLUM version 1.0.0.** Installation from the tagged release will be available following public release. For authorized evaluation of the current source:
 
 ```bash
 sudo apt update
@@ -80,4 +80,4 @@ Please cite the software version or commit used (see [CITATION.cff](CITATION.cff
 
 ## License
 
-The proposed MIT license is not yet adopted. Public visibility on GitHub does not itself grant an open-source license. The authors must confirm rights and third-party terms before a final release or PyPI publication. See [LICENSE.proposed.txt](LICENSE.proposed.txt).
+The COLLUM source distribution is prepared under the [MIT License](LICENSE). Third-party components retain their respective licenses.

@@ -15,7 +15,7 @@ authors = [
   { name = "Celal Yıldıray Köylü" },
   { name = "Müşerref Önal" },
 ]
-# Remove the "Private" classifier and set `license` once the authors approve a license.
+# PyPI publication remains disabled until distribution review is complete.
 classifiers = [
   "Private :: Do Not Upload",
   "Operating System :: POSIX :: Linux",
