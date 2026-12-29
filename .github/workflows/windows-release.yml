@@ -1,0 +1,49 @@
+name: Windows release v1.0.1
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-release:
+    runs-on: windows-2022
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/v1.0.1
+          path: release-src
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install exact tagged application and build dependencies
+        working-directory: release-src
+        run: python -m pip install ".[test]" "pyinstaller>=6.11,<7"
+      - name: Build native Windows application
+        working-directory: release-src
+        run: python packaging/build.py
+      - name: Prepare CI-only OpenGL fallback
+        working-directory: release-src
+        run: ./.github/scripts/install-windows-osmesa.ps1
+      - name: Frozen GUI tests
+        working-directory: release-src
+        timeout-minutes: 8
+        run: python packaging/check.py
+      - name: Stage source, notices, inventory and archive
+        run: python packaging/prepare_windows_release.py release-src
+      - uses: actions/upload-artifact@v4
+        with:
+          name: COLLUM-windows-v1.0.1-release
+          path: windows-release/
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: COLLUM-windows-v1.0.1-evidence
+          path: release-src/packaging_evidence/
+          if-no-files-found: warn
