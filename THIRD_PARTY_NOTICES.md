@@ -1,6 +1,6 @@
-# Dependency and source provenance review (pre-release)
+# Third-party dependencies and scientific data provenance
 
-This is an initial review, not legal clearance. The package distributes Python source, and examples, not third-party binary wheels or font files. The dependencies are installed separately by pip. The proposed project license applies only to code the rights holders can license; third-party works retain their terms.
+This is an initial review, not legal clearance. The package distributes Python source, and examples, not third-party binary wheels or font files. The dependencies are installed separately by pip. The MIT project license applies only to code the rights holders can license; third-party works retain their terms.
 
 | Dependency | Indicative upstream licensing (verify installed version) | Upstream source |
 |---|---|---|

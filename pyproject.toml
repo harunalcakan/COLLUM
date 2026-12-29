@@ -42,7 +42,7 @@ test = ["spglib>=2.0", "gemmi>=0.6"]
 collum = "collum.cli:main"
 
 [tool.hatch.build.targets.sdist]
-only-include = ["collum", "README.md", "THIRD_PARTY_NOTICES.md", "LICENSE", "CITATION.cff", "tests", "validation", "pyproject.toml"]
+only-include = ["collum", "README.md", "THIRD_PARTY_NOTICES.md", "LICENSE", "CITATION.cff", "docs", "tests", "validation", "pyproject.toml"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["collum"]

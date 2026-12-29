@@ -31,8 +31,8 @@ jobs:
         run: |
           cd /tmp
           env -u PYTHONPATH xvfb-run -a timeout 20 /tmp/venv/bin/collum || [ $? -eq 124 ]
-      - name: Build and verify private Python distribution
-        if: matrix.os == 'ubuntu-22.04' && github.event.repository.private == true
+      - name: Build and verify Python distribution
+        if: matrix.os == 'ubuntu-22.04'
         run: |
           /tmp/venv/bin/python -m pip install build twine
           /tmp/venv/bin/python -m build
@@ -41,9 +41,9 @@ jobs:
           (cd /tmp && env -u PYTHONPATH /tmp/venv/bin/collum --version | grep -Fx 'COLLUM 1.0.0')
           (cd dist && sha256sum *.whl *.tar.gz > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
-        if: matrix.os == 'ubuntu-22.04' && github.event.repository.private == true
+        if: matrix.os == 'ubuntu-22.04'
         with:
-          name: PRIVATE-COLLUM-python-distribution
+          name: COLLUM-python-distribution
           path: dist/
           if-no-files-found: error
           retention-days: 30
@@ -54,7 +54,6 @@ jobs:
           path: /tmp/evidence/
           if-no-files-found: warn
   windows-native:
-    if: github.event.repository.private == true
     runs-on: windows-2022
     timeout-minutes: 50
     env:
@@ -77,10 +76,12 @@ jobs:
         timeout-minutes: 8
         run: python packaging/check.py
       - name: Archive verified Windows application
+        if: github.event.repository.private == true
         run: |
           python -c "import shutil; shutil.make_archive('COLLUM-windows-x64','zip','dist')"
           python -c "import hashlib,pathlib; p=pathlib.Path('COLLUM-windows-x64.zip'); h=hashlib.file_digest(p.open('rb'),'sha256').hexdigest(); pathlib.Path('SHA256SUMS.txt').write_bytes((h+'  '+p.name+'\n').encode('ascii'))"
       - uses: actions/upload-artifact@v4
+        if: github.event.repository.private == true
         with:
           name: PRIVATE-COLLUM-windows-x64
           path: |
